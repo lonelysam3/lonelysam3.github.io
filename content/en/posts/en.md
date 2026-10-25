@@ -9,16 +9,20 @@ categories: ["Notes"]
 tags: ["Announcement"]
 ---
 
-This is a notice for English readers.
+Hi friends,
 
-My articles are all originally written in Chinese. English versions may be machine-translated, outdated or have grammar mistakes. 
+This is a quick notice for English readers.
+
+All my articles are originally written in Chinese. English versions may be machine-translated, outdated, or contain grammatical errors. 
 
 Also, some articles have no English version. This may be because:
 
-- The content is only suitable for the Chinese mainland or some specific territories (e.g., GFW bypass).
+- The content is only relevant to the Chinese mainland or some specific territories (e.g., GFW bypass).
 - I have trouble translating into English. English is not my native language.
-- It's dangerous to publish outside the Chinese mainland due to political factors.
+- The content may be sensitive to publish outside the Chinese mainland due to political factors.
 
-If you find anything hard to understand, please leave a comment or email me. Thank you!
+If you find anything hard to understand, please leave a comment or email me. 
+
+Thank you!
 
 My email address: lonelysam8@outlook.com
