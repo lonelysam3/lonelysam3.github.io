@@ -34,6 +34,7 @@
 {{- $years = sort (uniq $years) "value" "desc" -}}
 
 <div class="search-page" id="searchPage"
+     data-index="{{ "index.json" | relLangURL }}"
      data-idle="{{ i18n "search_page_idle" }}"
      data-empty="{{ i18n "search_page_empty" }}"
      data-count="{{ i18n "search_count" }}">
@@ -137,7 +138,8 @@
             if (loaded) { cb(); return; }
             if (loading) { return; }
             loading = true;
-            fetch('/index.json', { cache: 'force-cache' })
+            var indexURL = root.getAttribute('data-index') || '/index.json';
+            fetch(indexURL, { cache: 'force-cache' })
                 .then(function (r) { return r.ok ? r.json() : []; })
                 .then(function (j) {
                     all = Array.isArray(j) ? j : [];

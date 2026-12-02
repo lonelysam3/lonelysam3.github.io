@@ -1,167 +1,103 @@
 /* ==========================================================================
-   00-tokens.css — 设计令牌（全站唯一的视觉决策来源）
+   00-tokens.css — 设计令牌（NVIDIA 设计语言 × Material Design 3 色阶系统）
    --------------------------------------------------------------------------
-   【本版基准】两份参考，各取所长：
+   【设计基调】
+     A. NVIDIA 工业科技美学
+        · 标志性 NVIDIA 绿（#76B900）作为唯一核心品牌强调色，克制用于焦点、
+          主操作、能源条与状态指示，建立高辨识度硬件/工程气质
+        · 深色优先（Dark-First）：纯炭黑/黑曜石底色 + 高对比冷灰字阶
+        · 几何锐利：收紧圆角到 2px–8px，拒绝软绵绵的大圆角与暖纸风
+        · 等宽数据感（JetBrains Mono + tabular-nums）：导航、日期戳、元信息、
+          目录、状态标签全套走精密仪器/终端遥测风格
 
-     A. 设计语言参考 OpenAI
-        · 间距一律落在 4px 网格上（2/4/6/8/12/16/20/24），不出现随手值
-        · 圆角克制，取值限定在 4/6/8/10/12/16/999px
-        · 字重只用 400 / 500 / 600，不引入第四个
-        · 单强调色，只用于主操作与焦点，不拿它当装饰
-        · 结构靠细边框划分，阴影只留给真正浮起的层
-        · 内容居中且宽度受限
-
-     B. 排版参考 liuu.org（这是「杂志感」的来源，本版重点补齐）
-        · 正文 18px / line-height 1.75，段落与标题的字号梯度
-        · .prose 行长 68ch、字号 1.08rem、行高 1.78
-        · h2 上边框 + text-wrap: balance，负字距 -0.02em
-        · 代码块 1px 边框 + 左侧 3px 色条（inset box-shadow），不用大面积底色
-        · 暖中性色（底色带极淡红、墨色偏暖、分隔线走暖调 oklch）
-        · 【等宽字体的用法】导航、面包屑、元信息、目录、标签、分页、归档
-          日期——所有「乐器谱号」式的辅助信息全部用等宽字体，正文用衬线/
-          无衬线。这是它整体气质的最大来源。
-
-   【为什么本版把等宽字体的使用面扩大】
-     上一版只把等宽字体用在代码和少量元信息上，整体仍是「一个无衬线走天下」，
-     看起来像后台管理界面。liuu 的做法是让等宽字体承担全部次要信息，与正文
-     形成两种「音色」，页面才有编辑设计的层次。本版对齐这一点。
-
-   【中英文对齐：一份规格，两种字形】
-     liuu.org 的做法是零处 :lang() 分支、零处针对中文的字号改写——靠字体栈
-     自然分流（拉丁字符命中 Inter，汉字跳过 Inter 落到系统中文无衬线），
-     两种文字共用同一套 font-size / line-height / 栏宽。
-     本版完全沿用这个机制：所有尺寸只有一个值，不按语言分叉。
-     基准是英文（拉丁）的排版需求，中文受益于同一套行高与栏宽。
-
-   【书写基准：桌面优先】
-   基础样式按桌面书写，窄屏在文件末尾用 max-width 媒体查询逐级下调。
-
-   【命名约定】
-     --c-*   颜色        --fs-*  字号      --s-*   间距
-     --r-*   圆角        --sh-*  阴影      --dur-* 动效时长
+     B. Material Design 3（M3）工程规范
+        · 5 级 Tonal Surface Elevation（色阶抬升）：以 #76B900 为种子色微调
+          中性灰（极低彩度冷绿灰），在深色模式下无需重阴影即可清晰区分层级
+        · 标准化 State Layer（悬停 8% / 按下 12% 透明叠加层）与标准缓动曲线
+          cubic-bezier(0.2, 0, 0, 1)，交互反馈干脆利落
+        · 严格 WCAG AA/AAA 对比度：深色下 #76B900 对 #0A0C0A 约 8.2:1，
+          浅色下 #4A7A00 对 #F6F8F5 约 5.1:1
 
    【硬性约束】
-   除本文件外，任何层都不得出现字面量颜色（#hex / rgb() / oklch()）与
-   魔法数字间距。调色或调间距只改这里。
-
-   【关于「定义了但没被引用」的令牌】
-   下面几项目前没有使用点，但它们属于【设计刻度】而非死代码，因此保留：
-     --measure  68ch          —— 目标行长，与 --w-main 一起记录「阅读列该多宽」
-     --w-main   45rem(720px)  —— liuu 的 --main-width，本设计的骨架宽度
-     --r-xl     12px          —— 圆角刻度中间档，组件随时可能用到
-   其余令牌务必保持「定义了就有使用点」，避免刻度表虚胖。
+   除本文件外，任何层都不得出现字面量颜色与魔法数字间距。调色只改这里。
    ========================================================================== */
 
 :root {
     /* ================================================================ 字体
-       Inter 由 extend_head.html 注入（@fontsource，按 unicode-range 分片），
-       承载拉丁正文与界面文字。
-
-       字体匹配是逐字符进行的：汉字会跳过所有不含该字形的字体，命中第一个
-       包含它的为止。因此 generic 关键字（sans-serif / monospace）必须放在
-       字体栈最末位，否则前面声明的中文字体永远不会被用到。
-
-       Inter 只覆盖拉丁字符，所以中文走系统无衬线：优先苹方 / 鸿蒙 / 小米
-       这类现代字体，其次雅黑。这样中英混排时字形粗细接近，不会出现
-       「英文细、中文粗」的断裂感。 */
+       英文：NVIDIA Sans / DINPro / Barlow（DIN 工业几何无衬线）
+       中文：Noto Sans SC Variable（Material Design 3 & NVIDIA 中国官方思源黑体）
+       代码：Roboto Mono（仅代码块与时钟读数） */
     --font-sans:
-        "Inter",
-        "Inter var",
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI Variable Text",
-        "Segoe UI",
-        Roboto,
-        "Helvetica Neue",
-        Arial,
+        "NVIDIA Sans",
+        "DINPro",
+        "Barlow",
+        "Noto Sans SC Variable",
+        "Noto Sans SC",
+        "Source Han Sans SC",
+        "Noto Sans CJK SC",
         "PingFang SC",
         "HarmonyOS Sans SC",
         "MiSans",
-        "Source Han Sans SC",
-        "Noto Sans CJK SC",
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
         "Microsoft YaHei UI",
         "Microsoft YaHei",
         "Apple Color Emoji",
         "Segoe UI Emoji",
         sans-serif;
 
-    /* 等宽字体承担全部次要信息：导航、面包屑、元信息、目录、标签、分页、
-       归档日期、统计数字。中文落在 Sarasa Mono / 雅黑上，不会缺字形。 */
     --font-mono:
-        "JetBrains Mono",
-        "JetBrainsMono Nerd Font",
+        "Roboto Mono Variable",
+        "Roboto Mono",
         "SFMono-Regular",
         Consolas,
         "Liberation Mono",
         Menlo,
-        "Cascadia Code",
         "Sarasa Mono SC",
         "Noto Sans Mono CJK SC",
         "Microsoft YaHei UI",
         "Microsoft YaHei",
-        "PingFang SC",
-        "Hiragino Sans GB",
-        "Noto Sans CJK SC",
         monospace;
 
-    /* ================================================================ 字阶
-       对齐 liuu.org 的实测规格（桌面）：
-         body 18px / .prose 1.08rem / h2 1.62rem / h3 1.24rem / code .84rem
+    /* ================================================================ 字阶 */
+    --user-scale: 1;
 
-       【为什么全部写成 calc(... * var(--user-scale))】
-       侧栏与命令面板里的字号切换按钮通过 --user-scale 放大/缩小正文。
-       旧实现把这件事交给一条 .post-content{font-size:var(--fs-body-user)}，
-       它位于 60-components.css —— 字母序在 40-content.css 之后，因此
-       压过了那边的 .post-content 字号声明（两者权重相同）。改成让字阶
-       自带倍数后，那条覆盖规则已删除，切换器直接作用于令牌，层级干净。
-
-       --fs-base 从 17px 提到 18px：liuu 用 18px，OpenAI 的 Large Body
-       也是 18px，两者一致，没有理由取中间值。 */
-    --fs-2xs:  calc(0.6875rem * var(--user-scale));  /* 11px 极小角标 */
+    --fs-2xs:  calc(0.6875rem * var(--user-scale));  /* 11px 极小遥测角标 */
     --fs-xs:   calc(0.8125rem * var(--user-scale));  /* 13px 元信息、标签 */
-    --fs-sm:   calc(0.875rem  * var(--user-scale));  /* 14px 摘要 */
-    --fs-code: calc(0.84rem   * var(--user-scale));  /* 13.44px 代码（liuu 实测） */
-    --fs-base: calc(1.125rem  * var(--user-scale));  /* 18px 正文（liuu body） */
-    --fs-read: calc(1.08rem   * var(--user-scale));  /* 19.44px 文章正文（liuu .prose） */
-    --fs-md:   calc(1.24rem   * var(--user-scale));  /* 19.84px h3（liuu 实测） */
-    --fs-lg:   calc(1.62rem   * var(--user-scale));  /* 25.92px h2（liuu 实测） */
-    --fs-xl:   calc(clamp(1.75rem, 1.3rem + 1.5vw, 2.125rem) * var(--user-scale));  /* 文章标题 */
-    --fs-2xl:  calc(clamp(2rem, 1.4rem + 2.1vw, 2.5rem) * var(--user-scale));       /* 页面标题 */
+    --fs-sm:   calc(0.875rem  * var(--user-scale));  /* 14px 摘要、导航 */
+    --fs-code: calc(0.84rem   * var(--user-scale));  /* 13.44px 代码 */
+    --fs-base: calc(1.0625rem * var(--user-scale));  /* 17px 界面与通用正文 */
+    --fs-read: calc(1.0625rem * var(--user-scale));  /* 17px 文章正文，紧凑干练 */
+    --fs-md:   calc(1.25rem   * var(--user-scale));  /* 20px h3 */
+    --fs-lg:   calc(1.625rem  * var(--user-scale));  /* 26px h2 */
+    --fs-xl:   calc(clamp(1.75rem, 1.3rem + 1.5vw, 2.25rem) * var(--user-scale));
+    --fs-2xl:  calc(clamp(2rem, 1.4rem + 2.2vw, 2.625rem) * var(--user-scale));
 
-    /* 列表页专用两档。
-       日号要够大才读得像「栏目标记」而不是一串附属信息；列表标题比文章页的
-       h2 小一档，避免在列表里与正文争夺视觉重量。
-       取值对照 liuu 的 .stamp .d(1.9rem) 与 .entry .body h2(1.5rem)。 */
-    --fs-list-date:  calc(1.9rem * var(--user-scale));   /* 30.4px 日号 */
-    --fs-list-title: calc(1.5rem * var(--user-scale));   /* 24px 列表标题 */
+    --fs-list-date:  calc(1.85rem * var(--user-scale));
+    --fs-list-title: calc(1.4rem  * var(--user-scale));
 
-    /* 行高
-       body 1.75 与 .prose 1.78 都取自 liuu 实测；标题收紧到 1.3–1.35。
-       中英文共用这些值——中文方块字在 1.75 下呼吸充足，拉丁文也不显松散。 */
-    --lh-prose: 1.78;   /* 文章正文（liuu .prose） */
-    --lh-base:  1.75;   /* 页面正文（liuu body） */
-    --lh-snug:  1.5;
-    --lh-head:  1.3;    /* h2（liuu） */
-    --lh-head2: 1.35;   /* h3（liuu） */
-    --lh-tight: 1.25;
+    /* 行高 */
+    --lh-prose: 1.76;
+    --lh-base:  1.72;
+    --lh-snug:  1.48;
+    --lh-head:  1.25;
+    --lh-head2: 1.32;
+    --lh-tight: 1.2;
 
-    /* 字距
-       liuu 只对标题收紧：h2 -0.02em / h3 -0.014em。
-       中文字距由字体自身决定，这里主要作用于拉丁文。 */
-    --ls-hero:    -0.02em;
-    --ls-tight:   -0.02em;   /* h2（liuu 原值） */
-    --ls-snug:    -0.014em;  /* h3（liuu 原值） */
-    --ls-caps:    0.06em;    /* 全大写小标签的字距 */
-    --ls-meta:    0.04em;    /* 等宽小字（日期、计数、标签）的轻微字距，
-                                纯大写的等宽串不加字距会挤在一起 */
+    /* 字距 */
+    --ls-hero:    -0.025em;
+    --ls-tight:   -0.02em;
+    --ls-snug:    -0.012em;
+    --ls-caps:    0.09em;    /* NVIDIA 工程风大写标签更舒展 */
+    --ls-meta:    0.05em;
 
     --fw-normal: 400;
-    --fw-medium: 500;   /* 导航、标签、元信息的强调态 */
-    --fw-semi:   600;   /* 界面标题、按钮 */
-    --fw-bold:   700;   /* 文章正文标题（liuu 的 h2/h3 都是 700） */
+    --fw-medium: 500;
+    --fw-semi:   600;
+    --fw-bold:   700;
 
-    /* ============================================================== 间距刻度
-       严格 4px 网格（OpenAI 的硬性要求），杜绝 13px / 17px 这类随手值。 */
+    /* ============================================================== 间距刻度（4px 网格） */
     --s-1:  0.25rem;   /*  4px */
     --s-2:  0.5rem;    /*  8px */
     --s-3:  0.75rem;   /* 12px */
@@ -175,254 +111,219 @@
     --s-20: 5rem;      /* 80px */
 
     /* ================================================================ 圆角
-       限定在 4/6/8/10/12/16/999 这几档（OpenAI 的约束）。 */
-    --r-xs: 4px;
-    --r-sm: 6px;
-    --r-md: 8px;
-    --r-lg: 10px;
-    --r-xl: 12px;
-    --r-2xl: 16px;
+       NVIDIA 锐利几何 + M3 清晰容器边界：克制在 2px–8px 之间 */
+    --r-xs:   2px;
+    --r-sm:   3px;
+    --r-md:   4px;
+    --r-lg:   6px;
+    --r-xl:   8px;
+    --r-2xl:  10px;
     --r-full: 999px;
 
-    /* ================================================================ 动效 */
-    --dur-fast: 130ms;
-    --dur-base: 180ms;
-    --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+    /* ================================================================ 动效（M3 Standard） */
+    --dur-fast: 140ms;
+    --dur-base: 220ms;
+    --ease:       cubic-bezier(0.2, 0, 0, 1);
+    --ease-decel: cubic-bezier(0.05, 0.7, 0.1, 1);
 
-    /* ============================================================ 布局尺寸
-       【阅读列宽 720px】
-       liuu.org 的 --main-width 正是 720px，这是它「杂志感」的骨架——
-       比 OpenAI 文档区的 768px 更窄，视线横移更短。
-       720px 下 18px 中文约排 40 字、拉丁文约 78 字符，都在舒适区间。
-
-       【流体宽度】
-       宽度随视口连续变化并受上下限约束：上限保证行长不超出可读区间，
-       下限保证代码块与表格不被压坏。容器用 min(100%, …) 直接吃满窄屏，
-       因此窄屏不需要任何断点。 */
-    --w-main:  45rem;                        /* 720px（liuu） */
-    --col-main: clamp(32rem, 46vw, 45rem);
-    --w-read:   clamp(32rem, 46vw, 45rem);
-    --w-side:   clamp(13rem, 16vw, 17rem);
-    --w-gap-col: clamp(1.5rem, 3vw, 3rem);
+    /* ============================================================ 布局尺寸 */
+    --w-main:      46rem;
+    --col-main:    clamp(32rem, 48vw, 46rem);
+    --w-read:      clamp(32rem, 48vw, 46rem);
+    --w-side:      clamp(13.5rem, 16.5vw, 17.5rem);
+    --w-gap-col:   clamp(1.75rem, 3.2vw, 3.25rem);
     --w-container: min(100%, calc(var(--col-main) + var(--w-gap-col) + var(--w-side) + var(--s-8)));
-    --h-header: 3.75rem;      /* 顶部栏高度 */
-    --pad-x: clamp(1rem, 2.5vw, 2.5rem);   /* 容器横向留白，同样流体 */
+    --h-header:    3.75rem;
+    --pad-x:       clamp(1rem, 2.5vw, 2.5rem);
+    --measure:     68ch;
 
-    /* 行长上限。liuu 的 .prose 就是 68ch，直接沿用。 */
-    --measure: 68ch;
+    /* ================================================== 代码块语言色点 */
+    --lang-dot:    transparent;
+    --lang-php:    oklch(0.68 0.14 285);
+    --lang-sql:    oklch(0.70 0.12 240);
+    --lang-python: oklch(0.76 0.14 95);
+    --lang-shell:  #76B900;
+    --lang-go:     oklch(0.74 0.13 200);
+    --lang-js:     oklch(0.80 0.15 90);
+    --lang-html:   oklch(0.68 0.16 40);
+    --lang-css:    oklch(0.66 0.14 250);
+    --lang-json:   oklch(0.74 0.06 250);
+    --lang-yaml:   oklch(0.70 0.12 20);
+    --lang-c:      oklch(0.66 0.12 250);
+    --lang-cpp:    oklch(0.64 0.14 250);
 
+    /* ============================================================== 浅色主题（M3 Tonal Light · Seed #76B900） */
     color-scheme: light;
 
-    /* ================================================== 代码块语言色点
-       代码块左上角的语言角标里有一个小圆点，按语言给色。
-       取各语言官方色的色相（oklch 第三位），把饱和度压到 0.05~0.15——
-       十个高饱和彩点会与站点的青抢注意力，压过之后只是「可辨识」，不喧哗。
+    --c-bg:              #f5f7f3;   /* M3 Surface */
+    --c-surface:         #ffffff;   /* M3 Surface Container Low */
+    --c-surface-raised:  #ffffff;   /* M3 Surface Container High */
+    --c-surface-sunken:  #ecefe9;   /* M3 Surface Container Lowest */
+    --c-surface-muted:   #e2e6de;   /* M3 Surface Container Highest */
 
-       --lang-dot 是局部开关：50-code.css 的角标用 radial-gradient 画点，
-       颜色取 var(--lang-dot)；未列出的语言保持 transparent，不出现孤立圆点。 */
-    --lang-dot: transparent;
-    --lang-php: oklch(0.62 0.13 285);
-    --lang-sql: oklch(0.66 0.11 240);
-    --lang-python: oklch(0.66 0.11 95);
-    --lang-shell: oklch(0.62 0.10 150);
-    --lang-go: oklch(0.70 0.12 200);
-    --lang-js: oklch(0.74 0.14 90);
-    --lang-html: oklch(0.64 0.15 40);
-    --lang-css: oklch(0.60 0.13 250);
-    --lang-json: oklch(0.70 0.05 250);
-    --lang-yaml: oklch(0.66 0.10 20);
-    --lang-c: oklch(0.60 0.10 250);
-    --lang-cpp: oklch(0.58 0.12 250);
+    --c-text:            #111410;   /* M3 On Surface */
+    --c-text-soft:       #2a3028;   /* 正文主字色 */
+    --c-text-muted:      #515a4e;   /* M3 On Surface Variant */
+    --c-text-faint:      #6c7668;
 
-    /* ============================================================== 亮色主题
-       【这一版改用暖中性色】
-       上一版是冷灰（#202123 / #6e6e80 带蓝味），偏「后台工具」。
-       liuu 用暖色：底色 #fdfafa（带极淡红）、墨色 #211e1e（暖黑）、
-       分隔线走暖调 oklch(hue 25)。暖色让白色不那么刺眼，长文更耐读，
-       也更接近纸媒。本版采用同样思路，但保留本站的青作为强调色。
+    --c-border:          rgba(17, 20, 16, 0.11);  /* M3 Outline Variant */
+    --c-border-strong:   rgba(17, 20, 16, 0.24);  /* M3 Outline */
 
-       四级文字灰阶由深到浅，靠明度差建立层级。 */
-    --c-bg:              #fdfbfa;
-    --c-surface:         #ffffff;
-    --c-surface-raised:  #ffffff;
-    --c-surface-sunken:  #f7f4f3;
-    --c-surface-muted:   #f0ecea;
-
-    --c-text:            #211e1e;   /* 暖黑，对底色 15.8:1 */
-    --c-text-soft:       #3d3838;
-    --c-text-muted:      #6c6666;   /* liuu 的 --ink-mid */
-    --c-text-faint:      #817a7a;   /* liuu 的 --ink-soft */
-
-    --c-border:          oklch(0.895 0.005 25);   /* liuu 的 --rule */
-    --c-border-strong:   oklch(0.82 0.006 25);    /* liuu 的 --rule-hi */
-
-    /* 强调色：保留本站青色（绿色 #10a37f 是 ChatGPT 品牌色，直接套用会
-       显得像仿站）。亮色下压深以保证对比度：对 #fdfbfa 底约 4.9:1，达 AA。 */
-    --c-accent:          #0a6e85;
-    --c-accent-hover:    #075666;
-    --c-accent-soft:     rgba(10, 110, 133, 0.07);
-    --c-accent-ring:     rgba(10, 110, 133, 0.28);
+    /* NVIDIA 绿（浅色模式压深至 AA 5.2:1） */
+    --c-accent:          #4a7a00;
+    --c-accent-hover:    #3a6100;
+    --c-accent-bright:   #76b900;   /* 装饰条、指示点、进度条用原味 NVIDIA 绿 */
+    --c-accent-soft:     rgba(118, 185, 0, 0.10);
+    --c-accent-ring:     rgba(118, 185, 0, 0.36);
     --c-on-accent:       #ffffff;
 
-    --c-code-bg:         #f7f4f3;
-    --c-code-panel:      #faf7f6;   /* 代码块底（liuu 的 --code-panel） */
-    --c-code-rule:       oklch(0.895 0.005 25);
-    --c-code-inline-bg:  #f0ecea;
-    --c-code-inline-fg:  #08606f;
-    --c-code-text:       #2a2626;
+    /* M3 State Layers & 科技微光 */
+    --c-state-hover:     rgba(17, 20, 16, 0.05);
+    --c-state-pressed:   rgba(118, 185, 0, 0.14);
+    --c-grid-line:       rgba(17, 20, 16, 0.045);
+
+    --c-code-bg:         #ecefe9;
+    --c-code-panel:      #f1f4ee;
+    --c-code-rule:       rgba(17, 20, 16, 0.12);
+    --c-code-inline-bg:  #e3e8de;
+    --c-code-inline-fg:  #385e00;
+    --c-code-text:       #1d221b;
     --c-code-copy-bg:    #ffffff;
 
-    --c-selection-bg:    #0a6e85;
-    --c-selection-fg:    #ffffff;
+    --c-selection-bg:    #76b900;
+    --c-selection-fg:    #0a0c0a;
 
-    /* 阴影
-       结构靠边框，阴影只留给真正浮起的层。第一档刻意带上 1px 内描边——
-       OpenAI 的 Level 1 就是 `0 0 0 1px + 0 2px 4px -1px` 这个组合，
-       比单纯投影更「贴」。 */
-    --sh-xs: 0 1px 2px rgba(33, 30, 30, 0.04);
-    --sh-sm: 0 0 0 1px rgba(33, 30, 30, 0.05), 0 2px 4px -1px rgba(33, 30, 30, 0.08);
-    --sh-md: 0 2px 8px rgba(33, 30, 30, 0.08);
-    --sh-lg: 0 8px 24px rgba(33, 30, 30, 0.12);
-    --sh-xl: 0 16px 48px -18px rgba(15, 23, 42, 0.45);
+    /* M3 Elevation Shadows */
+    --sh-xs: 0 1px 2px rgba(17, 20, 16, 0.06);
+    --sh-sm: 0 1px 3px 1px rgba(17, 20, 16, 0.07), 0 1px 2px rgba(17, 20, 16, 0.09);
+    --sh-md: 0 4px 12px rgba(17, 20, 16, 0.09);
+    --sh-lg: 0 10px 28px rgba(17, 20, 16, 0.14);
+    --sh-xl: 0 20px 56px -16px rgba(10, 12, 10, 0.42);
+    --sh-glow: 0 0 0 1px rgba(74, 122, 0, 0.38), 0 4px 16px -4px rgba(118, 185, 0, 0.20);
 
-    /* 图标遮罩：用 currentColor 上色，随文字色自动变化 */
     --icon-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M16.5 16.5 21 21'/%3E%3C/svg%3E");
 
-    /* ======================================================== 代码语法配色
-       收进令牌层的原因：这些颜色此前散落在 50-code.css 里共 28 处字面量，
-       深色主题要再写一遍，两处必然失同步。集中到令牌后，深色只需覆盖
-       同一批名字。色相按「青主调」设计，与全站强调色同一家族。 */
-    --hl-keyword:  #6b39bd;   /* 关键字 / 控制流 */
-    --hl-string:   #16744c;   /* 字符串 */
-    --hl-number:   #ae5f00;   /* 数字 / 常量 */
-    --hl-function: #097584;   /* 函数名 / 调用 */
-    --hl-comment:  #8290a2;   /* 注释 */
-    --hl-type:     #135a9e;   /* 类型 / 类 */
-    --hl-variable: #27333f;   /* 变量 */
-    --hl-operator: #576373;   /* 运算符 / 标点 */
-    --hl-error:    #b02626;   /* 错误 / 删除（diff 的 - 行同色） */
-    --hl-added:    #16744c;   /* diff 的新增行 */
-    --hl-meta:     #7d8ea6;   /* 元信息 / 注解 */
+    /* 语法配色（浅色） */
+    --hl-keyword:  #6b39bd;
+    --hl-string:   #3a6e00;
+    --hl-number:   #b45309;
+    --hl-function: #047481;
+    --hl-comment:  #748272;
+    --hl-type:     #1d5fa7;
+    --hl-variable: #1f2920;
+    --hl-operator: #526051;
+    --hl-error:    #c02626;
+    --hl-added:    #3a6e00;
+    --hl-meta:     #6b7a69;
 
-    /* ============================================================ 标注块
-       callout 的四种类型色。此前这些值写死在 60-components.css 里，深浅
-       两套分开维护。收进令牌层后，组件层只引用名字，深色只需覆盖同一批键。
+    /* Callout 语义色 */
+    --callout-info:   #0284c7;
+    --callout-tip:    #4a7a00;
+    --callout-warn:   #ca8a04;
+    --callout-danger: #dc2626;
 
-       只定义【强调色】一项，底色与边框由组件层用 color-mix 从强调色派生，
-       这样新增类型时不必再挑三个互相关联的颜色。 */
-    --callout-info:   #2f7fd0;
-    --callout-tip:    #2f9e6b;
-    --callout-warn:   #c98a12;
-    --callout-danger: #cf4b4b;
+    /* 浮层遮罩 */
+    --c-overlay:        rgba(10, 12, 10, 0.88);
+    --c-overlay-soft:   rgba(10, 12, 10, 0.62);
+    --c-overlay-ink:    #ffffff;
+    --c-overlay-btn:    rgba(255, 255, 255, 0.10);
+    --c-overlay-btn-hi: rgba(118, 185, 0, 0.24);
+    --c-overlay-line:   rgba(255, 255, 255, 0.18);
 
-    /* ============================================================ 浮层遮罩
-       灯箱与命令面板的背幕。写死 #000 的问题是深色主题下遮罩与背景几乎同色，
-       浮层边界消失；用令牌可以分别取值。 */
-    --c-overlay:        rgba(20, 16, 16, 0.88);
-    --c-overlay-soft:   rgba(20, 16, 16, 0.60);
-    --c-overlay-ink:    #ffffff;                    /* 遮罩上的文字与图标 */
-    --c-overlay-btn:    rgba(255, 255, 255, 0.12);  /* 遮罩上的按钮底 */
-    --c-overlay-btn-hi: rgba(255, 255, 255, 0.22);  /* 按钮 hover */
-    --c-overlay-line:   rgba(255, 255, 255, 0.22);  /* 遮罩上的描边 */
-
-    /* ============================================================ 标注块变量
-       （组件层会按类型覆盖下面三个，这里给默认值，避免引用未定义属性时
-       整条声明被丢弃） */
-    --callout-bg:      #f7f4f3;
-    --callout-border:  oklch(0.895 0.005 25);
-    --callout-accent:  var(--c-accent);
+    --callout-bg:       var(--c-surface-sunken);
+    --callout-border:   var(--c-border);
+    --callout-accent:   var(--c-accent);
     --callout-icon-url: none;
-
-    /* 用户字号偏移倍数（字号切换按钮写入 --user-scale，此处给默认值）。
-       原先只有 JS 侧设置，CSS 若在 JS 之前求值会拿到无效值。 */
-    --user-scale: 1;
 }
 
-/* ================================================================ 暗色主题
-   沿用暖色思路：底色 #171313 / 墨色 #ece8e8（liuu 的深色取值方向），
-   而不是上一版的冷灰 #212121。四级灰阶与亮色一一对应，因此组件层
-   不需要为深色写任何特例——只要它用的是令牌。 */
+/* ==========================================================================
+   暗色主题（默认主视觉 · NVIDIA Obsidian × M3 Dark Tonal Elevation）
+   ========================================================================== */
 :root[data-theme="dark"] {
     color-scheme: dark;
 
-    --c-bg:              #171313;
-    --c-surface:         #201b1b;
-    --c-surface-raised:  #241f1f;
-    --c-surface-sunken:  #120f0f;
-    --c-surface-muted:   #2b2525;
+    /* M3 5 级深色 Surface Elevation（带极淡绿中性色调和，避免死黑发闷） */
+    --c-bg:              #0a0c0a;   /* Canvas / Obsidian */
+    --c-surface-sunken:  #050705;   /* Surface Container Lowest（终端/凹槽） */
+    --c-surface:         #111411;   /* Surface Container Low（卡片/侧栏块） */
+    --c-surface-raised:  #171b17;   /* Surface Container High（浮层/命令面板） */
+    --c-surface-muted:   #1f241f;   /* Surface Container Highest（输入框/胶囊） */
 
-    --c-text:            #ece8e8;
-    --c-text-soft:       #d6d0d0;
-    --c-text-muted:      #b0a8a8;
-    --c-text-faint:      #8b8383;
+    /* 高对比冷灰字阶 */
+    --c-text:            #f3f5f2;   /* 纯净主白（对 #0a0c0a 约 18.2:1） */
+    --c-text-soft:       #d1d6cf;   /* 正文阅读灰白 */
+    --c-text-muted:      #9aa398;   /* 次级信息 */
+    --c-text-faint:      #6f786d;   /* 遥测辅助小字 */
 
-    --c-border:          oklch(0.30 0.010 25);   /* liuu 深色 --rule */
-    --c-border-strong:   oklch(0.40 0.010 25);   /* liuu 深色 --rule-hi */
+    /* 锐利冷灰发丝线 */
+    --c-border:          rgba(255, 255, 255, 0.10);
+    --c-border-strong:   rgba(255, 255, 255, 0.22);
 
-    /* 深色下青色需要提亮才够对比（对 #171313 底约 8.4:1） */
-    --c-accent:          #35d0e6;
-    --c-accent-hover:    #6ee2f2;
-    --c-accent-soft:     rgba(53, 208, 230, 0.10);
-    --c-accent-ring:     rgba(53, 208, 230, 0.30);
-    --c-on-accent:       #04212a;
+    /* 标志性 NVIDIA 绿 #76B900（对 #0a0c0a 对比度 8.2:1，AAA 级） */
+    --c-accent:          #76b900;
+    --c-accent-hover:    #8cd600;
+    --c-accent-bright:   #76b900;
+    --c-accent-soft:     rgba(118, 185, 0, 0.11);
+    --c-accent-ring:     rgba(118, 185, 0, 0.42);
+    --c-on-accent:       #0a0c0a;   /* 黑曜石文字压在 NVIDIA 绿上，锐利且高对比 */
 
-    --c-code-bg:         #120f0f;
-    --c-code-panel:      #1d1919;
-    --c-code-rule:       oklch(0.30 0.010 25);
-    --c-code-inline-bg:  #2b2525;
-    --c-code-inline-fg:  #8ae4f2;
-    --c-code-text:       #e6e1e1;
-    --c-code-copy-bg:    #241f1f;
+    /* M3 State Layers & 科技微网格 */
+    --c-state-hover:     rgba(255, 255, 255, 0.05);
+    --c-state-pressed:   rgba(118, 185, 0, 0.16);
+    --c-grid-line:       rgba(118, 185, 0, 0.06);
 
-    --c-selection-bg:    #35d0e6;
-    --c-selection-fg:    #04212a;
+    /* CUDA / NVIDIA 终端代码块 */
+    --c-code-bg:         #070907;
+    --c-code-panel:      #0d100d;
+    --c-code-rule:       rgba(255, 255, 255, 0.10);
+    --c-code-inline-bg:  #1b2119;
+    --c-code-inline-fg:  #9fe030;
+    --c-code-text:       #e6ece4;
+    --c-code-copy-bg:    #171b17;
 
-    --sh-xs: 0 1px 2px rgba(0, 0, 0, 0.24);
-    --sh-sm: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 2px 4px -1px rgba(0, 0, 0, 0.32);
-    --sh-md: 0 2px 8px rgba(0, 0, 0, 0.36);
-    --sh-lg: 0 8px 24px rgba(0, 0, 0, 0.46);
-    --sh-xl: 0 16px 48px -18px rgba(0, 0, 0, 0.6);
+    --c-selection-bg:    #76b900;
+    --c-selection-fg:    #0a0c0a;
 
-    /* 语法配色：深色下整体提亮，保持同一套色相顺序 */
-    --hl-keyword:  #c6aafa;
-    --hl-string:   #8fdb9f;
-    --hl-number:   #f2b678;
-    --hl-function: #5cd8d2;
-    --hl-comment:  #98a6b9;
-    --hl-type:     #7cc0f8;
-    --hl-variable: #cbd6e4;
-    --hl-operator: #98a6b9;
-    --hl-error:    #fa9090;
-    --hl-added:    #8fdb9f;
-    --hl-meta:     #98a6b9;
+    /* 深色阴影 + 硬件绿微光 */
+    --sh-xs:   0 1px 2px rgba(0, 0, 0, 0.45);
+    --sh-sm:   0 0 0 1px rgba(255, 255, 255, 0.06), 0 2px 6px rgba(0, 0, 0, 0.55);
+    --sh-md:   0 4px 16px rgba(0, 0, 0, 0.65);
+    --sh-lg:   0 12px 32px rgba(0, 0, 0, 0.78);
+    --sh-xl:   0 24px 64px -16px rgba(0, 0, 0, 0.90);
+    --sh-glow: 0 0 0 1px rgba(118, 185, 0, 0.50), 0 0 22px -4px rgba(118, 185, 0, 0.30);
 
-    --callout-bg:      #1d1919;
-    --callout-border:  oklch(0.30 0.010 25);
+    /* 语法配色：NVIDIA Developer / CUDA 终端风格 */
+    --hl-keyword:  #c099ff;
+    --hl-string:   #9fe030;
+    --hl-number:   #ffb86c;
+    --hl-function: #50d8d7;
+    --hl-comment:  #758273;
+    --hl-type:     #7cc4fa;
+    --hl-variable: #dce4da;
+    --hl-operator: #93a190;
+    --hl-error:    #ff7b7b;
+    --hl-added:    #9fe030;
+    --hl-meta:     #859483;
 
-    /* 深色下标注色整体提亮（浅色那组对深底对比不足） */
-    --callout-info:   #6cb0ec;
-    --callout-tip:    #63c990;
-    --callout-warn:   #e0ad4a;
-    --callout-danger: #f08080;
+    --callout-bg:      #111411;
+    --callout-border:  rgba(255, 255, 255, 0.10);
 
-    /* 深色下遮罩要比背景更暗，浮层边界才成立 */
-    --c-overlay:        rgba(8, 6, 6, 0.90);
-    --c-overlay-soft:   rgba(8, 6, 6, 0.65);
-    --c-overlay-ink:    #f4f0f0;
-    --c-overlay-btn:    rgba(255, 255, 255, 0.10);
-    --c-overlay-btn-hi: rgba(255, 255, 255, 0.18);
-    --c-overlay-line:   rgba(255, 255, 255, 0.18);
+    --callout-info:   #56b6f5;
+    --callout-tip:    #76b900;
+    --callout-warn:   #f0b429;
+    --callout-danger: #f56565;
+
+    --c-overlay:        rgba(4, 5, 4, 0.92);
+    --c-overlay-soft:   rgba(4, 5, 4, 0.72);
+    --c-overlay-ink:    #f3f5f2;
+    --c-overlay-btn:    rgba(255, 255, 255, 0.08);
+    --c-overlay-btn-hi: rgba(118, 185, 0, 0.25);
+    --c-overlay-line:   rgba(255, 255, 255, 0.16);
 }
 
 /* ==========================================================================
    桌面优先 · 向下适配
-   --------------------------------------------------------------------------
-   宽度已全部流体化，容器用 min(100%, …) 自动吃满窄屏，因此这里只调【字号】。
-   断点取 820px —— 与 liuu.org 一致，它的移动端规格正是在这里把
-   body 从 18px 降到 17px、.prose 从 1.08rem 降到 1.02rem。
    ========================================================================== */
-
-/* 平板横屏：字阶略收 */
 @media (max-width: 75rem) {
     :root {
         --fs-md: calc(1.2rem * var(--user-scale));
@@ -430,22 +331,18 @@
     }
 }
 
-/* 820px 断点（对齐 liuu 的移动端规格）
-   注意：这里必须带上 calc(... * var(--user-scale))，否则会盖掉倍数字号，
-   使窄屏下字号切换失效。 */
 @media (max-width: 51.25rem) {
     :root {
-        --fs-base: calc(1.0625rem * var(--user-scale));  /* 18 → 17px（liuu 同款调整） */
-        --fs-read: calc(1.02rem   * var(--user-scale));  /* .prose 1.08 → 1.02rem */
-        --fs-md:   calc(1.16rem   * var(--user-scale));
-        --fs-lg:   calc(1.4rem    * var(--user-scale));
-        --fs-xl:   calc(1.5rem    * var(--user-scale));
-        --fs-2xl:  calc(1.75rem   * var(--user-scale));
+        --fs-base: calc(1rem * var(--user-scale));
+        --fs-read: calc(1rem * var(--user-scale));
+        --fs-md:   calc(1.16rem * var(--user-scale));
+        --fs-lg:   calc(1.4rem  * var(--user-scale));
+        --fs-xl:   calc(1.5rem  * var(--user-scale));
+        --fs-2xl:  calc(1.75rem * var(--user-scale));
         --h-header: 3.25rem;
     }
 }
 
-/* 手机：再收一级间距，正文不再缩小（17px 是阅读下限） */
 @media (max-width: 45rem) {
     :root {
         --s-16: 2.5rem;
@@ -454,7 +351,6 @@
     }
 }
 
-/* 尊重系统的减少动效设置 */
 @media (prefers-reduced-motion: reduce) {
     :root {
         --dur-fast: 1ms;

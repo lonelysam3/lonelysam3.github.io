@@ -23,7 +23,7 @@
     "inLanguage" (site.Language.LanguageCode | default site.Language.Lang)
     "potentialAction" (dict
         "@type" "SearchAction"
-        "target" (dict "@type" "EntryPoint" "urlTemplate" (printf "%s?q={search_term_string}" (strings.TrimSuffix "/" site.BaseURL)))
+        "target" (dict "@type" "EntryPoint" "urlTemplate" (printf "%s?q={search_term_string}" ("search/" | absLangURL)))
         "query-input" "required name=search_term_string"
     )
     | jsonify (dict "indent" "  ") | safeJS -}}
@@ -56,7 +56,8 @@
 
 {{- /* 面包屑结构化数据：与页面上可见的 .crumbs 保持一致 */ -}}
 {{- $items := slice -}}
-{{- $items = $items | append (dict "@type" "ListItem" "position" 1 "name" "主页" "item" site.BaseURL) -}}
+{{- $homeName := cond (eq site.Language.Lang "zh") "首页" "Home" -}}
+{{- $items = $items | append (dict "@type" "ListItem" "position" 1 "name" $homeName "item" ("" | absLangURL)) -}}
 {{- $pos := 2 -}}
 {{- with .CurrentSection -}}
 {{- if and .Title (ne .Title $.Title) -}}

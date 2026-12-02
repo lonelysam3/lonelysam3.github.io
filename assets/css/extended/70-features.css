@@ -64,7 +64,7 @@
 }
 
 .si-count {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     letter-spacing: var(--ls-meta);
     color: var(--c-text-faint);
@@ -103,7 +103,7 @@
     justify-content: center;
     width: 1.5em;
     height: 1.5em;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     color: var(--c-text-faint);
     background: var(--c-surface-muted);
@@ -112,7 +112,7 @@
 
 .si-date {
     flex: 0 0 auto;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     color: var(--c-text-faint);
     font-variant-numeric: tabular-nums;
@@ -164,8 +164,8 @@
     display: flex;
     flex-direction: column;
     gap: var(--s-4);
-    /* 同 .series-index：与 .page-header 用同一个宽度约束 */
-    max-width: var(--w-read);
+    width: 100%;
+    max-width: var(--col-main);
     margin-inline: auto;
 }
 
@@ -242,7 +242,7 @@
 .sp-filter-label {
     flex: 0 0 auto;
     min-width: 3.5em;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     letter-spacing: var(--ls-meta);
     color: var(--c-text-faint);
@@ -258,14 +258,14 @@
     display: inline-flex;
     align-items: baseline;
     gap: 0.25em;
-    padding: 0.2em 0.7em;
-    font-family: var(--font-mono);
+    padding: 0.22em 0.65em;
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     letter-spacing: var(--ls-meta);
     color: var(--c-text-muted);
-    background: transparent;
+    background: var(--c-surface);
     border: 1px solid var(--c-border);
-    border-radius: var(--r-full);
+    border-radius: var(--r-sm);
     cursor: pointer;
     transition:
         color var(--dur-fast) var(--ease),
@@ -297,7 +297,7 @@
 .sp-count {
     margin: 0;
     padding-top: var(--s-2);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     letter-spacing: var(--ls-meta);
     color: var(--c-text-faint);
@@ -324,7 +324,7 @@
     align-items: baseline;
     gap: var(--s-1) var(--s-3);
     padding: var(--s-4) var(--s-3);
-    margin-inline: calc(var(--s-3) * -1);
+    margin-inline: 0;
     border-radius: var(--r-sm);
     transition: background-color var(--dur-fast) var(--ease);
 }
@@ -346,7 +346,7 @@
 
 .sp-cat,
 .sp-year {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     letter-spacing: var(--ls-meta);
     color: var(--c-text-faint);
@@ -428,7 +428,7 @@
     justify-content: center;
     gap: 0.15em;
     padding: var(--s-2) 0;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     letter-spacing: var(--ls-meta);
     color: var(--c-text-faint);
@@ -483,7 +483,7 @@
     justify-content: center;
     min-width: 1.35em;
     padding: 0 0.28em;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.68em;
     font-weight: var(--fw-medium);
     color: var(--c-accent);
@@ -695,7 +695,7 @@
     bottom: var(--s-6);
     inset-inline: 0;
     text-align: center;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     letter-spacing: var(--ls-meta);
     color: var(--c-overlay-ink);

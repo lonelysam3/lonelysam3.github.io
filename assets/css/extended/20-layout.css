@@ -52,7 +52,9 @@
 .post-single,
 .archive-posts,
 .terms-tags,
-.pagination {
+.pagination,
+.main:not(.with-sidebar) > .main-column {
+    width: 100%;
     max-width: var(--col-main);
     margin-inline: auto;
 }
@@ -112,7 +114,7 @@
     top: calc(var(--h-header) + var(--s-6));
     display: flex;
     flex-direction: column;
-    gap: var(--s-8);
+    gap: var(--s-4);
     max-height: calc(100vh - var(--h-header) - var(--s-12));
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -129,8 +131,14 @@
     border-width: 2px;
 }
 
+/* 无框暗面色阶块，与左侧文章块共享纯正 NVIDIA 极简质感 */
 .sb-block {
     display: block;
+    padding: var(--s-5);
+    background: var(--c-surface);
+    border: none;
+    border-radius: var(--r-xs);
+    box-shadow: none;
 }
 
 /* 分节标题是「索引标签」而不是小标题：字号压到最小、字距拉开、颜色最淡。
@@ -138,7 +146,7 @@
    用中等字重而不是半粗：淡色 + 半粗会显得又小又重。 */
 .sb-title {
     margin: 0 0 var(--s-2);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     font-weight: var(--fw-medium);
     letter-spacing: 0.14em;
@@ -156,19 +164,37 @@
      · 社交图标      → 首页 hero 已有
    -------------------------------------------------------------------------- */
 
-/* --- 实时时钟 --- */
+/* --- 实时时钟（无边框暗面块 + 顶部 2px NVIDIA 绿线）--- */
 .sb-clock {
-    padding: var(--s-4) var(--s-5);
-    background: var(--c-surface-sunken);
-    border: 1px solid var(--c-border);
-    border-radius: var(--r-lg);
+    padding: var(--s-5);
+    background: var(--c-surface);
+    border: none;
+    border-top: 2px solid var(--c-accent-bright);
+    border-radius: var(--r-xs);
+    box-shadow: none;
+}
+
+.sb-clock .sb-title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--c-accent);
+}
+
+.sb-clock .sb-title::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: var(--r-full);
+    background: var(--c-accent-bright);
+    box-shadow: 0 0 8px var(--c-accent-bright);
 }
 
 .clock-time {
     display: block;
     font-family: var(--font-mono);
     font-size: 1.75rem;
-    font-weight: var(--fw-semi);
+    font-weight: var(--fw-bold);
     font-variant-numeric: tabular-nums;   /* 数字等宽，秒跳动时不抖动 */
     letter-spacing: -0.01em;
     line-height: 1.1;
@@ -181,15 +207,16 @@
     align-items: center;
     gap: var(--s-2);
     margin-top: var(--s-2);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     color: var(--c-text-faint);
 }
 
 #sb-clock-zone {
-    padding: 0.1em 0.5em;
+    padding: 0.12em 0.5em;
     background: var(--c-surface-muted);
-    border-radius: var(--r-full);
+    border: 1px solid var(--c-border);
+    border-radius: var(--r-xs);
 }
 
 /* --- 链接列表（最近文章 / 相关文章 / 最新文章共用）--- */
@@ -246,7 +273,7 @@
 .sb-nav-label {
     display: block;
     margin-bottom: 0.15em;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     letter-spacing: 0.04em;
     color: var(--c-text-faint);
@@ -312,7 +339,7 @@
 
 .sb-count-num {
     flex: 0 0 auto;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     /* 等宽数字：个位数与两位数的计数右边缘对齐 */
     font-variant-numeric: tabular-nums;
@@ -360,7 +387,7 @@
     align-items: center;
     gap: 0.35em;
     padding: var(--s-2) var(--s-3);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-xs);
     color: var(--c-text-muted);
     background: var(--c-surface-muted);
@@ -387,25 +414,25 @@
     margin-top: var(--s-3);
 }
 
-/* 描边胶囊，与列表条目里的 .ef-tag 保持同一形态。
-   原先这里是实心，而列表里是描边，两处同一种东西出现两种画法。 */
+/* 无框轻色块标签，与列表里的 .ef-tag 完全一致 */
 .sb-tagrow a {
     display: inline-block;
-    padding: 0.15em 0.65em;
-    font-family: var(--font-mono);
+    padding: 0.18em 0.65em;
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     letter-spacing: var(--ls-meta);
     color: var(--c-text-muted);
-    border: 1px solid var(--c-border);
-    border-radius: var(--r-full);
+    background: var(--c-surface-muted);
+    border: none;
+    border-radius: var(--r-xs);
     transition:
         color var(--dur-fast) var(--ease),
-        border-color var(--dur-fast) var(--ease);
+        background-color var(--dur-fast) var(--ease);
 }
 
 .sb-tagrow a:hover {
     color: var(--c-accent);
-    border-color: var(--c-accent);
+    background: var(--c-accent-soft);
 }
 
 .sb-tagrow sup {
@@ -417,7 +444,7 @@
 .sb-all {
     display: inline-block;
     margin-top: var(--s-3);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     color: var(--c-text-muted);
     border-bottom: 1px solid var(--c-border-strong);
@@ -485,10 +512,14 @@
 }
 
 /* --------------------------------------------------------------------------
-   4. 页面标题
+   4. 页面标题（与正文/时间轴/搜索页严格左对齐）
    -------------------------------------------------------------------------- */
 .page-header {
-    margin-bottom: var(--s-10);
+    width: 100%;
+    max-width: var(--col-main);
+    margin: 0 auto var(--s-8);
+    padding-bottom: var(--s-5);
+    border-bottom: 2px solid var(--c-accent-bright);
 }
 
 .page-header h1 {
@@ -584,18 +615,20 @@
     height: 2.75rem;
     color: var(--c-text-muted);
     background: var(--c-surface-raised);
-    border: 1px solid var(--c-border);
-    border-radius: var(--r-full);
+    border: 1px solid var(--c-border-strong);
+    border-radius: var(--r-md);
     box-shadow: var(--sh-md);
     transition:
         color var(--dur-fast) var(--ease),
         border-color var(--dur-fast) var(--ease),
+        box-shadow var(--dur-fast) var(--ease),
         transform var(--dur-fast) var(--ease);
 }
 
 .top-link:hover {
     color: var(--c-accent);
     border-color: var(--c-accent);
+    box-shadow: var(--sh-glow);
     transform: translateY(-2px);
 }
 

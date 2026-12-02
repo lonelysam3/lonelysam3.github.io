@@ -29,7 +29,7 @@
 <section class="series" aria-label="{{ i18n "series_aria" }}">
     <div class="series-head">
         <span class="series-label">{{ i18n "series_label" }}</span>
-        <a class="series-name" href="{{ "series/" | relLangURL }}">{{ $name }}</a>
+        <span class="series-name">{{ $name }}</span>
         {{- if gt $idx 0 }}
         <span class="series-progress">{{ i18n "series_progress" (dict "Current" $idx "Total" $total) }}</span>
         {{- end }}

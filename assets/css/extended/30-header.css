@@ -30,9 +30,13 @@
     position: sticky;
     top: 0;
     z-index: 50;
+    /* NVIDIA 标志性顶部 2px 能源绿强调线 */
+    border-top: 2px solid var(--c-accent-bright);
+    background: var(--c-bg);
 }
 
 .nav {
+    position: relative;
     display: grid;
     grid-template-columns: auto auto minmax(0, 1fr);
     align-items: center;
@@ -43,8 +47,8 @@
     margin-inline: auto;
     padding-inline: var(--pad-x);
     line-height: normal;
-    background: var(--c-bg);
-    border-bottom: 1px solid transparent;
+    background: transparent;
+    border-bottom: 1px solid var(--c-border);
     transition:
         border-color var(--dur-base) var(--ease),
         box-shadow var(--dur-base) var(--ease);
@@ -52,17 +56,17 @@
 
 /* 支持 color-mix 时改为半透明 + 毛玻璃，滚动时正文从下方穿过仍可辨识 */
 @supports (background: color-mix(in srgb, red 50%, transparent)) {
-    .nav {
-        background: color-mix(in srgb, var(--c-bg) 80%, transparent);
-        backdrop-filter: saturate(180%) blur(16px);
-        -webkit-backdrop-filter: saturate(180%) blur(16px);
+    .header {
+        background: color-mix(in srgb, var(--c-bg) 86%, transparent);
+        backdrop-filter: saturate(160%) blur(16px);
+        -webkit-backdrop-filter: saturate(160%) blur(16px);
     }
 }
 
-/* 滚动后出现分隔线与轻阴影，由 extend_footer.html 的观察器切换 */
+/* 滚动后强化分隔线与阴影 */
 html.js .nav.is-scrolled {
-    border-bottom-color: var(--c-border);
-    box-shadow: var(--sh-xs);
+    border-bottom-color: var(--c-border-strong);
+    box-shadow: var(--sh-sm);
 }
 
 /* --------------------------------------------------------------------------
@@ -78,7 +82,7 @@ html.js .nav.is-scrolled {
 .nav .logo a {
     display: inline-flex;
     align-items: center;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 1.0625rem;
     font-weight: var(--fw-semi);
     letter-spacing: -0.02em;
@@ -127,7 +131,7 @@ html.js .nav.is-scrolled {
     width: 12.5rem;
     height: 2.375rem;
     padding: 0 var(--s-10) 0 var(--s-4);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-sm);
     color: var(--c-text);
     background: var(--c-surface-muted);
@@ -247,7 +251,7 @@ html.js .nav.is-scrolled {
 
 .nav #searchbox.top-search #searchResults li.sr-all a {
     justify-content: space-between;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     letter-spacing: var(--ls-meta);
     color: var(--c-accent);
@@ -295,7 +299,7 @@ html.js .nav.is-scrolled {
     /* 9px 而不是 12px。项与项之间已有 4px gap，所以视觉间距仍有 22px，
        但每项省 6px，5 项共省 30px —— 这正是英文导航放不下的那部分。 */
     padding: var(--s-2) 0.5625rem;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-sm);
     color: var(--c-text-muted);
     border-radius: var(--r-sm);
@@ -306,13 +310,14 @@ html.js .nav.is-scrolled {
 
 .nav #menu a:hover {
     color: var(--c-text);
-    background: var(--c-surface-muted);
+    background: var(--c-state-hover);
 }
 
 .nav #menu .active {
     color: var(--c-accent);
     background: var(--c-accent-soft);
-    font-weight: var(--fw-medium);
+    box-shadow: inset 0 -2px 0 var(--c-accent-bright);
+    font-weight: var(--fw-semi);
 }
 
 /* 旧版的下划线装饰在栅格布局下不再需要 */
@@ -386,8 +391,9 @@ html.js .nav.is-scrolled {
        时机影响，任何一种字体下都够宽。 */
     width: max-content;
     min-width: 4.5rem;
-    background: var(--c-surface-muted);
-    border-radius: var(--r-full);
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--r-md);
     transform: translateY(-50%);
     z-index: 3;
 }
@@ -398,12 +404,12 @@ html.js .nav.is-scrolled {
     justify-content: center;
     min-width: 1.9rem;
     padding: 0.25em 0.55em;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
-    font-weight: var(--fw-medium);
+    font-weight: var(--fw-semi);
     line-height: 1.4;
     color: var(--c-text-muted);
-    border-radius: var(--r-full);
+    border-radius: var(--r-xs);
     white-space: nowrap;
     transition:
         color var(--dur-fast) var(--ease),
@@ -448,38 +454,8 @@ html.js .nav.is-scrolled {
    6. 桌面优先 · 向下适配
    ========================================================================== */
 
-/* 小笔记本：搜索框收窄，栏距收紧 */
-@media (max-width: 75rem) {
-    .nav {
-        column-gap: var(--s-4);
-    }
-
-    .nav #searchbox.top-search #searchInput {
-        width: 12rem;
-    }
-
-    .nav #searchbox.top-search #searchInput:focus {
-        width: 14rem;
-    }
-
-    .nav #menu a {
-        padding: var(--s-2) var(--s-2);
-    }
-}
-
 /* --------------------------------------------------------------------------
    搜索框收成图标按钮（≤80rem / 1280px）
-   --------------------------------------------------------------------------
-   为什么断点定在 1280px 而不是更窄：
-
-   导航的内容宽度由 --w-container 决定，而它是流体列宽算出来的——1280px 视口下
-   只有约 850px。品牌(≈200) + 搜索框(192) + 5 个英文导航项(≈333) + 为两个绝对
-   定位按钮预留的 128px 塞不进去，overflow:auto 会把首项裁到左边界外。
-   实测 1280/1100/1000 三档都会裁，连中文在 1100/1000 也裁。
-
-   搜索框收成 2.375rem 图标能省出 154px，一次覆盖全部三档。
-   聚焦时它仍展开到 min(48vw, 14rem)；非聚焦时只是入口，功能不丢
-   （站点另有 / 快捷键与 Ctrl+K 命令面板）。
    -------------------------------------------------------------------------- */
 @media (max-width: 80rem) {
     .nav #searchbox.top-search #searchInput {
@@ -493,6 +469,12 @@ html.js .nav.is-scrolled {
     .nav #searchbox.top-search::after {
         inset-inline-end: 50%;
         transform: translate(50%, -50%);
+    }
+
+    /* 聚焦展开时将放大镜移回右端，修复 961px-1280px 区间图标卡在输入框中间挡字的问题 */
+    .nav #searchbox.top-search:focus-within::after {
+        inset-inline-end: var(--s-3);
+        transform: translateY(-50%);
     }
 
     .nav #searchbox.top-search #searchInput::placeholder {
@@ -511,6 +493,17 @@ html.js .nav.is-scrolled {
     }
 }
 
+/* 小笔记本：栏距收紧 */
+@media (max-width: 75rem) {
+    .nav {
+        column-gap: var(--s-4);
+    }
+
+    .nav #menu a {
+        padding: var(--s-2) var(--s-2);
+    }
+}
+
 /* 平板或更窄：整体收紧 */
 @media (max-width: 60rem) {
     .nav {
@@ -525,11 +518,6 @@ html.js .nav.is-scrolled {
     .nav .logo a svg {
         height: 26px;
         margin-inline-end: var(--s-2);
-    }
-
-    .nav #searchbox.top-search:focus-within::after {
-        inset-inline-end: var(--s-3);
-        transform: translateY(-50%);
     }
 
     .nav #menu a {

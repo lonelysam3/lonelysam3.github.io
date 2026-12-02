@@ -95,54 +95,52 @@
         {{- $isHidden := (.Param "cover.hiddenInList") | default (.Param "cover.hidden") | default false }}
         {{- partial "cover.html" (dict "cxt" . "IsSingle" false "isHidden" $isHidden) }}
 
-        {{- /* 左：日期戳 */}}
-        <div class="entry-stamp">
-            <time datetime="{{ .Date.Format "2006-01-02" }}">
-                <span class="stamp-d">{{ .Date.Format "02" }}</span>
-                <span class="stamp-m">{{ .Date.Format $dfm }}</span>
-            </time>
-        </div>
-
-        {{- /* 中：标题 + 摘要 + 标签 */}}
-        <div class="entry-body">
+        {{- /* 顶部遥测元信息行：最新徽章 + 日期 + 阅读时长 + 字数 */}}
+        <div class="entry-meta-row">
             {{- if $isLead }}
             <span class="entry-kicker">{{ i18n "lead_kicker" }}</span>
             {{- end }}
-            <header class="entry-header">
-                <h2 class="entry-hint-parent">
-                    {{- .Title }}
-                    {{- if .Draft }}
-                    <span class="entry-hint" title="Draft">
-                        <svg xmlns="http://www.w3.org/2000/svg" height="16" viewBox="0 -960 960 960" fill="currentColor">
-                            <path
-                                d="M160-410v-60h300v60H160Zm0-165v-60h470v60H160Zm0-165v-60h470v60H160Zm360 580v-123l221-220q9-9 20-13t22-4q12 0 23 4.5t20 13.5l37 37q9 9 13 20t4 22q0 11-4.5 22.5T862.09-380L643-160H520Zm300-263-37-37 37 37ZM580-220h38l121-122-18-19-19-18-122 121v38Zm141-141-19-18 37 37-18-19Z" />
-                        </svg>
-                    </span>
-                    {{- end }}
-                </h2>
-            </header>
-            {{- if (ne (.Param "hideSummary") true) }}
-            <div class="entry-content">
-                <p>{{ .Summary | plainify | htmlUnescape }}{{ if .Truncated }}…{{ end }}</p>
-            </div>
-            {{- end }}
+            <time class="entry-date" datetime="{{ .Date.Format "2006-01-02" }}">
+                {{- .Date.Format (site.Params.DateFormat | default "2006-01-02") -}}
+            </time>
             {{- if not (.Param "hideMeta") }}
-            <footer class="entry-footer">
-                <span class="ef-words">{{ i18n "words" .WordCount | default (printf "%d words" .WordCount) }}</span>
-                {{- with .GetTerms "tags" }}
-                <span class="ef-tags">
-                    {{- range . }}
-                    <a href="{{ .RelPermalink }}" class="ef-tag">{{ .LinkTitle }}</a>
-                    {{- end }}
-                </span>
-                {{- end }}
-            </footer>
+            <span class="entry-dot" aria-hidden="true">·</span>
+            <span class="entry-dur">{{ i18n "read_time" .ReadingTime | default (printf "%d min" .ReadingTime) }}</span>
+            <span class="entry-dot" aria-hidden="true">·</span>
+            <span class="ef-words">{{ i18n "words" .WordCount | default (printf "%d words" .WordCount) }}</span>
             {{- end }}
         </div>
 
-        {{- /* 右：阅读时长 */}}
+        <header class="entry-header">
+            <h2 class="entry-hint-parent">
+                {{- .Title }}
+                {{- if .Draft }}
+                <span class="entry-hint" title="Draft">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="16" viewBox="0 -960 960 960" fill="currentColor">
+                        <path
+                            d="M160-410v-60h300v60H160Zm0-165v-60h470v60H160Zm0-165v-60h470v60H160Zm360 580v-123l221-220q9-9 20-13t22-4q12 0 23 4.5t20 13.5l37 37q9 9 13 20t4 22q0 11-4.5 22.5T862.09-380L643-160H520Zm300-263-37-37 37 37ZM580-220h38l121-122-18-19-19-18-122 121v38Zm141-141-19-18 37 37-18-19Z" />
+                    </svg>
+                </span>
+                {{- end }}
+            </h2>
+        </header>
+
+        {{- if (ne (.Param "hideSummary") true) }}
+        <div class="entry-content">
+            <p>{{ .Summary | plainify | htmlUnescape }}{{ if .Truncated }}…{{ end }}</p>
+        </div>
+        {{- end }}
+
         {{- if not (.Param "hideMeta") }}
-        <div class="entry-dur">{{ i18n "read_time" .ReadingTime | default (printf "%d min" .ReadingTime) }}</div>
+        {{- with .GetTerms "tags" }}
+        <footer class="entry-footer">
+            <span class="ef-tags">
+                {{- range . }}
+                <a href="{{ .RelPermalink }}" class="ef-tag">{{ .LinkTitle }}</a>
+                {{- end }}
+            </span>
+        </footer>
+        {{- end }}
         {{- end }}
 
         <a class="entry-link" aria-label="post link to {{ .Title | plainify }}" href="{{ .Permalink }}"></a>

@@ -78,7 +78,8 @@ function loadSearchIndex() {
             }
         }
     };
-    xhr.open('GET', '/index.json');
+    const indexURL = (params && params.indexURL) ? params.indexURL : '/index.json';
+    xhr.open('GET', indexURL);
     xhr.send();
 }
 

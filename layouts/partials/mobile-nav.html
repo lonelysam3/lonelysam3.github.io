@@ -26,31 +26,20 @@
         </svg>
         <span class="mn-label">{{ i18n "home" | default "Home" }}</span>
     </a>
-    <a class="mn-item{{ if eq .Section "posts" }} is-active{{ end }}" href="{{ "archives/" | relLangURL }}">
+    <a class="mn-item{{ if eq .Layout "archives" }} is-active{{ end }}" href="{{ "archives/" | relLangURL }}">
         <svg class="mn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 6h16M4 12h16M4 18h10" />
         </svg>
         <span class="mn-label">{{ i18n "nav_archive" }}</span>
     </a>
-    <a class="mn-item" href="{{ "browse/" | relLangURL }}">
+    <a class="mn-item{{ if eq .Layout "about" }} is-active{{ end }}" href="{{ "about/" | relLangURL }}">
         <svg class="mn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
-            <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
-            <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
-            <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6" />
         </svg>
-        <span class="mn-label">{{ i18n "sidebar_browse" }}</span>
-    </a>
-    <a class="mn-item" href="{{ "series/" | relLangURL }}">
-        <svg class="mn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 4.5h9.5a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z" />
-            <path d="M5 17.5h11.5" />
-            <path d="M8.5 8.5h5" />
-        </svg>
-        <span class="mn-label">{{ i18n "series_label" }}</span>
+        <span class="mn-label">{{ i18n "nav_about" | default (cond (eq site.Language.Lang "zh") "关于" "About") }}</span>
     </a>
     <button class="mn-item" type="button" data-mobile-top aria-label="{{ i18n "mobile_nav_top" }}">
         <svg class="mn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"

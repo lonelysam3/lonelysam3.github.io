@@ -60,9 +60,9 @@
 
     {{- range .Pages }}
     {{- if eq .Kind "page" }}
-    <div class="tl-entry archive-entry">
+    <div class="tl-entry">
       <span class="tl-date">{{ .Date.Format "01-02" }}</span>
-      <span class="tl-title archive-entry-title">
+      <span class="tl-title">
         {{- .Title | markdownify }}
         {{- if .Draft }}
         <span class="entry-hint" title="{{ i18n "draft_hint" }}">· {{ i18n "draft_hint" }}</span>

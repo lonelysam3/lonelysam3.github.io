@@ -1,16 +1,19 @@
  <div id="tw-comment"></div>
  <script>
-     // 默认是暗色，根目录下的配置中的主题默认也是暗色
-     const getStoredTheme = () => localStorage.getItem("pref-theme") === "light" ? "{{ .Site.Params.giscus.lightTheme }}" : "{{ .Site.Params.giscus.darkTheme }}";
+     // 读取当前实际生效的页面主题（data-theme），而非仅查 localStorage，
+     // 避免系统偏好或时间切换模式下评论区与页面明暗不同步。
+     const getActiveTheme = () => document.documentElement.dataset.theme === "light"
+         ? "{{ .Site.Params.giscus.lightTheme }}"
+         : "{{ .Site.Params.giscus.darkTheme }}";
      const setGiscusTheme = () => {
-         const sendMessage = (message) => {
-             const iframe = document.querySelector('iframe.giscus-frame');
-             if (iframe) {
-                 iframe.contentWindow.postMessage({giscus: message}, 'https://giscus.app');
-            }
-        }
-        sendMessage({setConfig: {theme: getStoredTheme()}})
-    }
+         const iframe = document.querySelector('iframe.giscus-frame');
+         if (iframe) {
+             iframe.contentWindow.postMessage(
+                 { giscus: { setConfig: { theme: getActiveTheme() } } },
+                 'https://giscus.app'
+             );
+         }
+     };
 
     document.addEventListener("DOMContentLoaded", () => {
         const giscusAttributes = {
@@ -24,7 +27,7 @@
             "data-reactions-enabled": "{{ .Site.Params.giscus.reactionsEnabled }}",
             "data-emit-metadata": "{{ .Site.Params.giscus.emitMetadata }}",
             "data-input-position": "{{ .Site.Params.giscus.inputPosition }}",
-            "data-theme": getStoredTheme(),
+            "data-theme": getActiveTheme(),
             {{- /* 【giscus 的语言标签不能从站点语言代码推导】
                    giscus 的 widget 路径对语言段大小写敏感，且只认它自己定义的
                    那几个标签：
@@ -48,14 +51,12 @@
                 ([key, value]) => giscusScript.setAttribute(key, value));
         document.querySelector("#tw-comment").appendChild(giscusScript);
 
-        // 页面主题变更后，变更 giscus 主题
-        const themeSwitcher = document.querySelector("#theme-toggle");
-        if (themeSwitcher) {
-            themeSwitcher.addEventListener("click", setGiscusTheme);
-        }
-        const themeFloatSwitcher = document.querySelector("#theme-toggle-float");
-        if (themeFloatSwitcher) {
-            themeFloatSwitcher.addEventListener("click", setGiscusTheme);
+        // 监听 html[data-theme] 变化，无论通过顶栏按钮、命令面板还是快捷键切换主题都自动同步
+        if ('MutationObserver' in window) {
+            new MutationObserver(setGiscusTheme).observe(document.documentElement, {
+                attributes: true,
+                attributeFilter: ['data-theme']
+            });
         }
     });
 </script>

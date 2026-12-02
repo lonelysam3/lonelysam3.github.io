@@ -214,21 +214,22 @@ pre:not(.chroma) code {
     top: var(--s-3);
     inset-inline-end: var(--s-3);
     display: block;
-    padding: 0.15em 0.75em;
+    padding: 0.15em 0.7em;
     font-family: var(--font-mono);
     font-size: var(--fs-xs);
     line-height: 1.7;
     color: var(--c-text-muted);
     background: var(--c-code-copy-bg);
-    border: 1px solid var(--c-border);
-    border-radius: var(--r-full);
+    border: 1px solid var(--c-border-strong);
+    border-radius: var(--r-sm);
     opacity: 0;
     cursor: pointer;
     z-index: 3;
     transition:
         opacity var(--dur-fast) var(--ease),
         color var(--dur-fast) var(--ease),
-        border-color var(--dur-fast) var(--ease);
+        border-color var(--dur-fast) var(--ease),
+        box-shadow var(--dur-fast) var(--ease);
 }
 
 .highlight:hover .copy-code,
@@ -241,6 +242,7 @@ pre:hover .copy-code {
 .copy-code:focus-visible {
     color: var(--c-accent);
     border-color: var(--c-accent);
+    box-shadow: var(--sh-glow);
     outline: none;
 }
 

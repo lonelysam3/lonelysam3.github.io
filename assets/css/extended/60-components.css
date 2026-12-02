@@ -173,7 +173,7 @@
     align-items: center;
     gap: var(--s-1);
     margin-bottom: var(--s-3);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-xs);
     color: var(--c-text-faint);
 }
@@ -215,7 +215,7 @@
 }
 
 .series-label {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-xs);
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -229,7 +229,7 @@
 
 .series-progress {
     margin-inline-start: auto;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-xs);
     color: var(--c-accent);
 }
@@ -260,7 +260,7 @@
     justify-content: center;
     width: 1.35em;
     height: 1.35em;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     color: var(--c-text-faint);
     background: var(--c-surface-muted);
@@ -438,8 +438,9 @@ body.lightbox-open {
     align-items: center;
     gap: 2px;
     padding: 2px;
-    background: var(--c-surface-muted);
-    border-radius: var(--r-full);
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--r-md);
 }
 
 .fs-switch button {
@@ -448,10 +449,10 @@ body.lightbox-open {
     justify-content: center;
     width: 1.6rem;
     height: 1.6rem;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-xs);
     color: var(--c-text-muted);
-    border-radius: var(--r-full);
+    border-radius: var(--r-xs);
     transition:
         color var(--dur-fast) var(--ease),
         background-color var(--dur-fast) var(--ease);
@@ -511,7 +512,7 @@ body.lightbox-open {
 .tl-year {
     position: relative;
     margin-top: var(--s-10);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-md);
     font-weight: var(--fw-semi);
     color: var(--c-accent);
@@ -555,7 +556,7 @@ body.lightbox-open {
     position: relative;
     display: block;
     margin-bottom: var(--s-1);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     letter-spacing: var(--ls-meta);
     color: var(--c-text-muted);
@@ -574,24 +575,26 @@ body.lightbox-open {
 }
 
 .tl-entry {
+    position: relative;
     display: flex;
     align-items: baseline;
-    gap: var(--s-3);
-    /* 行内上下留白压到 4px：归档是速查视图，行距过大反而不好扫 */
-    padding: var(--s-1) var(--s-3);
-    margin-inline-start: calc(var(--s-3) * -1);
+    gap: var(--s-4);
+    padding: var(--s-2) var(--s-3);
+    margin: 0;
     border-radius: var(--r-sm);
     transition: background-color var(--dur-fast) var(--ease);
 }
 
 .tl-entry:hover {
-    background: var(--c-accent-soft);
+    background: var(--c-surface);
+    box-shadow: inset 2px 0 0 var(--c-accent-bright);
 }
 
 .tl-date {
     flex: 0 0 auto;
     font-family: var(--font-mono);
     font-size: var(--fs-2xs);
+    font-variant-numeric: tabular-nums;
     color: var(--c-text-faint);
 }
 
@@ -618,14 +621,16 @@ body.lightbox-open {
 
 .stat-card {
     padding: var(--s-4) var(--s-5);
-    background: var(--c-surface-sunken);
+    background: var(--c-surface);
     border: 1px solid var(--c-border);
-    border-radius: var(--r-lg);
+    border-top: 2px solid var(--c-accent-bright);
+    border-radius: var(--r-md);
+    box-shadow: var(--sh-xs);
 }
 
 .stat-num {
     display: block;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 1.75rem;
     font-weight: var(--fw-semi);
     font-variant-numeric: tabular-nums;
@@ -652,7 +657,7 @@ body.lightbox-open {
     gap: 3px;
     margin-bottom: var(--s-1);
     padding-inline-start: 1.9rem;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     color: var(--c-text-faint);
     white-space: nowrap;
@@ -677,7 +682,7 @@ body.lightbox-open {
     flex-direction: column;
     gap: 3px;
     flex: 0 0 auto;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     color: var(--c-text-faint);
     line-height: 13px;
@@ -711,7 +716,7 @@ body.lightbox-open {
     align-items: center;
     gap: var(--s-2);
     margin-top: var(--s-3);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     color: var(--c-text-faint);
 }
@@ -763,7 +768,7 @@ body.lightbox-open {
 }
 
 .bar-num {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     color: var(--c-text-faint);
     font-variant-numeric: tabular-nums;
@@ -870,7 +875,7 @@ body.lightbox-open {
 .palette-tag {
     flex: 0 0 auto;
     padding: 0.1em 0.6em;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     color: var(--c-text-faint);
     background: var(--c-surface-muted);
@@ -901,7 +906,7 @@ body.lightbox-open {
     min-width: 1.4em;
     margin-inline-end: 2px;
     padding: 0.05em 0.35em;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 1em;
     text-align: center;
     color: var(--c-text-muted);
@@ -928,7 +933,7 @@ body.palette-open {
    否则 flex 的 gap 与 margin 会叠加成两倍间距。 */
 .nav #searchbox.top-search #searchResults .sr-cat {
     padding: 0.05em 0.5em;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     font-weight: var(--fw-normal);
     color: var(--c-text-faint);
@@ -960,7 +965,7 @@ body.palette-open {
 }
 
 .browse-hint {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     font-weight: var(--fw-normal);
     color: var(--c-text-faint);
@@ -1031,7 +1036,7 @@ body.palette-open {
 
 .browse-num {
     flex: 0 0 auto;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     letter-spacing: var(--ls-meta);
     font-variant-numeric: tabular-nums;
@@ -1092,7 +1097,7 @@ body.palette-open {
 .browse-tags a {
     display: inline-block;
     padding: 0.25em 0.8em;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-xs);
     letter-spacing: var(--ls-meta);
     color: var(--c-text-muted);
@@ -1117,7 +1122,7 @@ body.palette-open {
 /* 全部文章里的日期 */
 .browse-date {
     margin-inline-start: var(--s-2);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     color: var(--c-text-faint);
 }

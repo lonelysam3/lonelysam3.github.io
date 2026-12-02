@@ -74,14 +74,6 @@ languages:
       # 列表左侧「日期戳」的短格式：只到月。日号另用 02 取两位数字，
       # 与语言无关，因此这里只需管年与月。
       DateFormatMonth: "2006 年 1 月"
-      # 「在 GitHub 上编辑」的文案必须写在【语言级】。
-      # 写在根级 params 里两种语言会共用同一份，英文站因此一直显示中文。
-      # 三字段要写全：Hugo 对语言级与根级 params 是浅合并，
-      # 语言里出现 editPost 就整表替换，只写 Text 会让 URL 丢失、链接失效。
-      editPost:
-        URL: "https://github.com/lonelysam3/lonelysam3.github.io/blob/main/content"
-        Text: "在 GitHub 上编辑"
-        appendFilePath: true
     taxonomies: # 分类系统
       category: categories
       tag: tags
@@ -90,29 +82,13 @@ languages:
       main:
         - name: 首页
           pageRef: /
-          weight: 1 # 控制在页面上展示的前后顺序
-       # - name: 文章
-       #   pageRef: posts/
-       #   weight: 2
+          weight: 1
         - name: 归档
           pageRef: archives/
           weight: 5
-        # 「分类」与「标签」合并为「浏览」一项：两者原本各占一个导航位置，
-        # 但都是索引类页面，读者想知道「站里有什么」时要在两者间来回跳。
-        # 浏览页（layouts/_default/browse.html）把分类、标签、全部文章并排
-        # 呈现，并说明两者语义差异。
-        # 原有的 /categories/ 与 /tags/ 页面【保留可用】——它们是 Hugo 的
-        # taxonomy 页面，大量文章与搜索结果的链接指向它们，删掉会让链接失效。
-        # 这里只是不再从主导航露出入口，避免重复。
-        - name: 浏览
-          pageRef: browse/
-          weight: 10
-        - name: 统计
-          pageRef: stats/
-          weight: 15
         - name: 关于
           pageRef: about/
-          weight: 21
+          weight: 10
   en:
     languageName: "English"
     weight: 2
@@ -147,10 +123,6 @@ languages:
       DateFormat: "Jan 2, 2006"
       # 列表左侧日期戳的短格式（月 + 年）
       DateFormatMonth: "Jan 2006"
-      editPost:
-        URL: "https://github.com/lonelysam3/lonelysam3.github.io/blob/main/content"
-        Text: "Edit on GitHub"
-        appendFilePath: true
     menus:
       main:
         - name: Home
@@ -159,21 +131,15 @@ languages:
         - name: Archive
           pageRef: archives/
           weight: 5
-        - name: Browse
-          pageRef: browse/
-          weight: 10
-        - name: Stats
-          pageRef: stats/
-          weight: 15
         - name: About
           pageRef: about/
-          weight: 21
+          weight: 10
 params:
   env: production # to enable google analytics, opengraph, twitter-cards and schema.
   title: "lonelysam3's Blog"
   description: "lonelysam3's personal blog."
-  keywords: [Blog, Portfolio, PaperMod]
-  author: Me
+  keywords: [Blog, Security, Linux, Web Security, lonelysam3]
+  author: "lonelysam3"
   # 显式声明文章所在的内容目录。
   # 主题与本站模板都大量使用 site.Params.mainSections 来筛选「文章」，
   # 例如首页列表、归档时间轴、侧栏最近文章、上下篇导航。
@@ -183,24 +149,16 @@ params:
   # 模板没有，因此必须在配置里显式指定。
   mainSections: ["posts"]
   # author: ["Me", "You"] # multiple authors
-  images: ["<link or path of image for opengraph, twitter-cards>"]
+  images: ["r-c.jpg"]
   DateFormat: "January 2, 2006"
-  # 默认主题
-  defaultTheme: auto # dark, light
+  # 默认主题：NVIDIA 设计语言默认深色优先，保留右上角手动切换浅色模式
+  defaultTheme: dark # dark, light, auto
   # 是否禁用主题切换按钮
   disableThemeToggle: false
-  # 主题跟随时间（本轮新增）
-  # ---------------------------------------------------------------------------
-  # 没有手动切换过主题时，按当地时间自动选深浅色：入夜转深色，早上转浅色。
-  # 一旦读者点过右上角的切换按钮，localStorage 会写入 pref-theme，
-  # 此后不再自动改变——手动选择永远优先。
-  #
-  # 为什么不干脆跟随系统（defaultTheme: auto）：本站主要阅读时段在晚上，
-  # 而很多人的系统是全天浅色。按时间切换更贴合实际场景，也不依赖系统设置。
-  #
-  # 不想要就把 enabled 改成 false。
+  # 主题跟随时间：默认关闭（改为深色优先，不再白天强制切换为浅色）。
+  # 如需按时间自动切换深浅色，将 enabled 改为 true 即可。
   themeFollowTime:
-    enabled: true
+    enabled: false
     darkFrom: 18   # 18:00 起深色
     darkUntil: 7   # 次日 7:00 前仍是深色
 
@@ -249,7 +207,7 @@ params:
     favicon16x16: "r-c.jpg"
     favicon32x32: "r-c.jpg"
     apple_touch_icon: "r-c.jpg"
-    safari_pinned_tab: "r-c.jpg"
+    safari_pinned_tab: ""
     disableHLJS: true # to disable highlight.js
 
   label:
@@ -284,8 +242,6 @@ params:
   socialIcons:
     - name: x
       url: "https://x.com/LonelySam8L"
-    - name: stackoverflow
-      url: "https://stackoverflow.com"
     - name: github
       url: "https://github.com/lonelysam3"
 
@@ -331,8 +287,8 @@ params:
     reactionsEnabled: "1"
     emitMetadata: "0"
     inputPosition: "bottom"
-    lightTheme: "light"
-    darkTheme: "dark"
+    lightTheme: "noborder_light"
+    darkTheme: "noborder_dark"
     # 【必须逐字写成 giscus 自己的语言标签，不能用 BCP-47】
     # giscus 的 widget 路径对语言段大小写敏感，只认它自己定义的那几个值：
     #   /zh-CN/widget → 200    /zh-cn/widget → 404

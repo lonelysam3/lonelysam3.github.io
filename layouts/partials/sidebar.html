@@ -143,7 +143,6 @@
         <h2 class="sb-title">{{ i18n "sidebar_browse" }}</h2>
 
         {{- $sbCats := partial "lang-terms.html" (dict "taxonomy" "categories" "param" "categories" "pages" $sbPosts) }}
-        {{- $sbTags := partial "lang-terms.html" (dict "taxonomy" "tags" "param" "tags" "pages" $sbPosts) }}
         {{- with $sbCats }}
         <ul class="sb-counts">
             {{- range sort . "Count" "desc" }}
@@ -166,7 +165,7 @@
         </div>
         {{- end }}
 
-        <a class="sb-all" href="{{ "browse/" | relLangURL }}">{{ i18n "sidebar_all_posts" }}</a>
+        <a class="sb-all" href="{{ "archives/" | relLangURL }}">{{ i18n "sidebar_all_posts" }}</a>
     </div>
 
     {{- /* 最近文章：主内容区是分页列表，侧栏给不翻页的最新几篇。

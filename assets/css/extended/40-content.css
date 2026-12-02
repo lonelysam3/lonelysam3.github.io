@@ -12,26 +12,46 @@
    --------------------------------------------------------------------------
    只定义外观，列宽与居中一律交给 20-layout.css，避免多处重复声明后
    互相覆盖导致左边缘错位。 */
-/* 【改成报头而不是卡片】
-   原先是一张带边框、底色、圆角、阴影的卡片。问题在于它和下方「编辑式列表」
-   是两种设计语言：卡片属于后台面板，列表属于刊物。两者挨在一起会互相削弱。
-
-   现在改成报头：无边框无底色，只用一条 2px 规则线收束。
-   这条线与文章页标题下的规则线（.post-header）是同一种语言，
-   全站因此只有「一种分隔」的表达方式。 */
+/* 【纯正 NVIDIA 极简无框 Hero】
+   关键：覆盖 PaperMod 主题 .first-entry 的 min-height: 320px，彻底消除
+   X / GitHub 图标下方莫名多出的大段空白。 */
+.first-entry.home-info,
 .home-info {
+    position: relative;
+    display: block;
     width: 100%;
-    margin-bottom: var(--s-8);
-    padding: 0 0 var(--s-6);
-    background: none;
+    min-height: 0;
+    margin: 0 0 var(--s-5);
+    padding: 0 0 var(--s-5);
+    background: transparent;
     border: none;
-    border-bottom: 2px solid var(--c-text);
+    border-bottom: 1px solid var(--c-border);
     border-radius: 0;
     box-shadow: none;
 }
 
+.home-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin-bottom: var(--s-2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    font-weight: var(--fw-semi);
+    letter-spacing: var(--ls-caps);
+    text-transform: uppercase;
+    color: var(--c-accent);
+}
+
+.home-eyebrow::before {
+    content: "";
+    width: 14px;
+    height: 2px;
+    background: var(--c-accent-bright);
+}
+
 .home-info .entry-header h1 {
-    margin: 0 0 var(--s-3);
+    margin: 0 0 var(--s-2);
     font-size: var(--fs-2xl);
     font-weight: var(--fw-bold);
     line-height: var(--lh-tight);
@@ -40,8 +60,8 @@
 }
 
 .home-info .entry-content {
-    /* 简介不铺满整行：限宽 34em 左右，读起来像刊首语而不是一整条横幅 */
-    max-width: 34em;
+    max-width: 38em;
+    margin: 0;
     font-size: var(--fs-base);
     line-height: var(--lh-base);
     color: var(--c-text-muted);
@@ -53,7 +73,7 @@
 }
 
 .home-info .entry-footer {
-    margin-top: var(--s-5);
+    margin-top: var(--s-4);
 }
 
 /* --------------------------------------------------------------------------
@@ -94,119 +114,66 @@
 }
 
 /* --------------------------------------------------------------------------
-   3. 文章列表（编辑式三栏）
+   3. 文章列表（NVIDIA 无框暗面色阶块）
    --------------------------------------------------------------------------
-   结构见 layouts/_default/list.html：
-
-     .post-entry   grid ── 日期戳 │ 正文 │ 阅读时长
-     ├ .entry-stamp        左列：大号日号 + 小号年月（等宽、等宽数字）
-     ├ .entry-body         中列：标题 / 摘要 / 字数 + 标签胶囊
-     ├ .entry-dur          右列：阅读时长，右对齐成一列
-     └ .entry-link         整块点击热区（绝对定位，不占栅格）
-
-   三个决策：
-
-   1) 不用「每篇一张卡片」。同屏多篇时重复的卡片边框会形成大量视觉噪音，
-      连续列表更适合阅读型博客，分隔只用 1px 发丝线。
-
-   2) 日期独立成列，且字号反差大（日号 1.9rem / 年月 0.6875rem）。
-      这样它读起来像「栏目标记」而不是一串附属信息——扫列表时按日期定位，
-      比逐字读「2026 年 10 月 9 日」快得多。
-
-   3) hover 时背景淡染 + 底部强调线从左扫入（::after 的 scaleX）。
-      负向 margin 让淡染一直铺到容器边缘，悬停范围与视觉范围才一致。
+   不用线框，靠深灰底面与纯黑画布的明度差自然成块；hover 时提亮底面并
+   点亮左侧 3px NVIDIA 绿强调条。
    -------------------------------------------------------------------------- */
 .post-entry {
     position: relative;
-    display: grid;
-    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
-    gap: 0 var(--s-6);
-    /* 基线对齐：日号、标题、阅读时长共用同一条基线，
-       视觉上它们排成一行，而不是三个各自从顶部起始的块 */
-    align-items: baseline;
-    padding: var(--s-5) var(--s-3);
-    /* 负 margin 让 hover 背景溢出到容器边缘（行内留白仍由 padding 保证） */
-    margin-inline: calc(var(--s-3) * -1);
-    background: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    width: 100%;
+    margin: 0 0 var(--s-4);
+    padding: var(--s-6);
+    background: var(--c-surface);
     border: none;
-    border-bottom: 1px solid var(--c-border);
-    border-radius: var(--r-sm);
+    border-radius: var(--r-xs);
     box-shadow: none;
-    transition: background-color var(--dur-base) var(--ease);
+    transition:
+        background-color var(--dur-fast) var(--ease),
+        box-shadow var(--dur-fast) var(--ease);
 }
 
-/* 旧层的左侧强调条与前缀装饰全部取消 */
-.post-entry::before {
+.post-entry::before,
+.post-entry::after {
     content: none;
 }
 
-/* 底部强调线：默认收敛为 0，hover 时从左向右展开 */
-.post-entry::after {
-    content: "";
-    position: absolute;
-    inset-inline: var(--s-3);
-    bottom: -1px;
-    height: 1px;
-    background: var(--c-accent);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform var(--dur-base) var(--ease);
-}
-
 .post-entry:hover {
-    background: var(--c-accent-soft);
+    background: var(--c-surface-raised);
+    box-shadow: inset 3px 0 0 var(--c-accent-bright);
     transform: none;
-    box-shadow: none;
 }
 
-.post-entry:hover::after {
-    transform: scaleX(1);
-}
-
-/* ---- 左列：日期戳 ---- */
-.entry-stamp {
-    font-family: var(--font-mono);
-    /* 等宽数字：月份个位数与两位数时，日号不会左右抖动 */
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-    white-space: nowrap;
-}
-
-.stamp-d {
-    display: block;
-    font-size: var(--fs-list-date);
-    font-weight: var(--fw-semi);
-    line-height: 1;
-    letter-spacing: var(--ls-hero);
-    color: var(--c-text);
-    transition: color var(--dur-base) var(--ease);
-}
-
-.stamp-m {
-    display: block;
-    margin-top: var(--s-1);
-    font-size: var(--fs-2xs);
-    letter-spacing: var(--ls-meta);
-    color: var(--c-text-faint);
-}
-
-/* hover 时把日号提到强调色——与底部线条一起构成「选中」的反馈 */
-.post-entry:hover .stamp-d {
+.post-entry:hover .entry-header h2 {
     color: var(--c-accent);
 }
 
-/* ---- 中列：标题 / 摘要 / 元信息 ---- */
-.entry-body {
-    min-width: 0;
+/* ---- 顶部遥测元信息行 ---- */
+.entry-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2);
+    font-family: var(--font-sans);
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--c-text-faint);
+}
+
+.entry-dot {
+    opacity: 0.45;
 }
 
 .post-entry .entry-header h2 {
-    margin: 0 0 var(--s-2);
+    margin: 0;
     font-size: var(--fs-list-title);
     font-weight: var(--fw-bold);
     line-height: var(--lh-snug);
     letter-spacing: var(--ls-snug);
-    /* 标题较长时让各行长度均匀，避免末行只剩一两个字 */
+    color: var(--c-text);
     text-wrap: balance;
     transition: color var(--dur-fast) var(--ease);
 }
@@ -228,103 +195,78 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--s-2) var(--s-4);
-    margin-top: var(--s-3);
-    font-family: var(--font-mono);
+    gap: var(--s-2);
+    margin-top: var(--s-2);
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
     letter-spacing: var(--ls-meta);
     color: var(--c-text-faint);
 }
 
 .ef-tags {
+    position: relative;
+    z-index: 2;
     display: inline-flex;
     flex-wrap: wrap;
     gap: var(--s-2);
 }
 
-/* 标签用描边胶囊而不是实心色块：列表里几乎每篇都带标签，实心块会抢标题的
-   注意力；描边更安静，hover 才上强调色。 */
+/* 无框轻色块标签；z-index: 2 确保位于 .entry-link 热区之上可正常点击 */
 .ef-tag {
-    padding: 0.1em 0.6em;
+    position: relative;
+    z-index: 2;
+    padding: 0.18em 0.65em;
     color: var(--c-text-muted);
-    border: 1px solid var(--c-border);
-    border-radius: var(--r-full);
+    background: var(--c-surface-muted);
+    border: none;
+    border-radius: var(--r-xs);
     transition:
         color var(--dur-fast) var(--ease),
-        border-color var(--dur-fast) var(--ease);
+        background-color var(--dur-fast) var(--ease);
 }
 
 .ef-tag:hover {
     color: var(--c-accent);
-    border-color: var(--c-accent);
+    background: var(--c-accent-soft);
 }
 
-/* ---- 右列：阅读时长 ---- */
 .entry-dur {
-    font-family: var(--font-mono);
-    font-size: var(--fs-2xs);
-    letter-spacing: var(--ls-meta);
-    color: var(--c-text-faint);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    transition: color var(--dur-fast) var(--ease);
-}
-
-.post-entry:hover .entry-dur {
-    color: var(--c-text-muted);
 }
 
 /* --------------------------------------------------------------------------
-   头条（首页第一页的第一篇）
-   --------------------------------------------------------------------------
-   与主题原本的 .first-entry 是两回事：那个只在未配置首页简介区时才启用
-   （本站启用了 homeInfoParams，所以它从不出现）。头条只调视觉重量：
-
-     · 标题与日号各放大一级 —— 列表需要一处「版面重心」，否则每篇一样重，
-       读者没有进入点，扫下来全是同一档信息；
-     · 加一个 kicker 标签（短横线 + 小字），刊物常用的栏目提示手法；
-     · 摘要放宽到 3 行、限宽 40em，读起来像导语而不是被截断的列表项。
+   头条（首页第一页的第一篇）：仅左侧 3px NVIDIA 绿常态标示，无多余外框
    -------------------------------------------------------------------------- */
 .lead-entry {
-    padding-block: var(--s-8);
+    box-shadow: inset 3px 0 0 var(--c-accent-bright);
 }
 
 .lead-entry .entry-header h2 {
-    margin-bottom: var(--s-3);
-    font-size: var(--fs-2xl);
-    line-height: var(--lh-tight);
-    letter-spacing: var(--ls-hero);
-}
-
-.lead-entry .stamp-d {
-    font-size: var(--fs-xl);
+    font-size: calc(var(--fs-list-title) * 1.08);
 }
 
 .lead-entry .entry-content {
     -webkit-line-clamp: 3;
-    max-width: 40em;
-    font-size: var(--fs-base);
 }
 
-/* kicker：短横线 + 小字。横线用 currentColor，因此跟着强调色走 */
+/* 最新徽章：实心 NVIDIA 绿小标签 */
 .entry-kicker {
     display: inline-flex;
     align-items: center;
-    gap: var(--s-2);
-    margin-bottom: var(--s-2);
-    font-family: var(--font-mono);
+    padding: 0.1em 0.5em;
+    font-family: var(--font-sans);
     font-size: var(--fs-2xs);
-    font-weight: var(--fw-medium);
+    font-weight: var(--fw-bold);
     letter-spacing: var(--ls-caps);
     text-transform: uppercase;
-    color: var(--c-accent);
+    color: var(--c-on-accent);
+    background: var(--c-accent-bright);
+    border-radius: var(--r-xs);
 }
 
 .entry-kicker::before {
-    content: "";
-    width: 1.125rem;
-    height: 1px;
-    background: currentColor;
+    content: none;
 }
 
 /* 整块点击热区（PaperMod 注入的覆盖链接） */
@@ -353,7 +295,7 @@
 .post-header {
     margin-bottom: var(--s-8);
     padding-bottom: var(--s-6);
-    border-bottom: 2px solid var(--c-text);
+    border-bottom: 2px solid var(--c-accent-bright);
 }
 
 .breadcrumbs {
@@ -362,7 +304,7 @@
     align-items: center;
     gap: var(--s-2);
     margin-bottom: var(--s-4);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-xs);
     color: var(--c-text-faint);
 }
@@ -428,7 +370,7 @@
     align-items: center;
     gap: var(--s-2) var(--s-3);
     margin-top: var(--s-5);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-xs);
     color: var(--c-text-muted);
 }
@@ -715,22 +657,24 @@
 .post-tags a,
 .terms-tags a {
     display: inline-block;
-    padding: 0.2em 0.85em;
-    font-family: var(--font-mono);
+    padding: 0.22em 0.75em;
+    font-family: var(--font-sans);
     font-size: var(--fs-xs);
     color: var(--c-text-muted);
-    background: var(--c-surface-muted);
-    border: none;
-    border-radius: var(--r-full);
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--r-sm);
     transition:
         color var(--dur-fast) var(--ease),
-        background-color var(--dur-fast) var(--ease);
+        background-color var(--dur-fast) var(--ease),
+        border-color var(--dur-fast) var(--ease);
 }
 
 .post-tags a:hover,
 .terms-tags a:hover {
     color: var(--c-accent);
     background: var(--c-accent-soft);
+    border-color: var(--c-accent);
 }
 
 /* 分类 / 标签索引页
@@ -797,7 +741,7 @@
 .paginav .title {
     display: block;
     margin-bottom: var(--s-2);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-xs);
     /* 全大写字母串需要额外字距才不显拥挤，这是排印惯例 */
     letter-spacing: var(--ls-caps);
@@ -862,7 +806,7 @@
     display: inline-flex;
     align-items: center;
     padding: 0.55rem 1.25rem;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-xs);
     color: var(--c-on-accent);
     background: var(--c-accent);
@@ -895,7 +839,7 @@
 
 .archive-year-header,
 .archive-month-header {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
 }
 
 .archive-year-header {
@@ -911,7 +855,7 @@
 }
 
 .archive-count {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-xs);
     color: var(--c-text-faint);
 }
@@ -939,7 +883,7 @@
 }
 
 .archive-meta {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--fs-xs);
     color: var(--c-text-faint);
 }
@@ -959,13 +903,11 @@
 @media (max-width: 60rem) {
     .home-info {
         margin-bottom: var(--s-6);
-        padding-bottom: var(--s-5);
+        padding: 0 0 var(--s-5);
     }
 
-    /* 三栏仍保留，只收窄行内留白与栏距 */
     .post-entry {
-        gap: 0 var(--s-4);
-        padding: var(--s-4) var(--s-3);
+        padding: var(--s-5);
     }
 
     .post-header {
@@ -989,35 +931,12 @@
 
 @media (max-width: 45rem) {
     .home-info {
-        padding-bottom: var(--s-4);
+        padding: 0 0 var(--s-4);
     }
 
-    /* 窄屏下三栏改一栏，日期戳由竖排（日号在上、年月在下）改为横排。
-       右列的阅读时长直接隐藏：窄屏一行放不下，且它不如标题与摘要重要；
-       文章页头部仍能看到阅读时长。 */
     .post-entry {
-        grid-template-columns: minmax(0, 1fr);
-        gap: var(--s-2);
-        padding: var(--s-4) var(--s-2);
-        margin-inline: calc(var(--s-2) * -1);
-    }
-
-    .entry-stamp {
-        display: flex;
-        align-items: baseline;
-        gap: var(--s-2);
-    }
-
-    .stamp-m {
-        margin-top: 0;
-    }
-
-    .entry-dur {
-        display: none;
-    }
-
-    .post-entry::after {
-        inset-inline: var(--s-2);
+        padding: var(--s-4);
+        margin-inline: 0;
     }
 
     .post-content blockquote {
