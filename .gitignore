@@ -11,3 +11,7 @@ hugo.exe
 *.ps1
 *.bat
 pua-delivery-log.md
+
+# 本地写作模板，不入库
+template-zh.md
+template-en.md
