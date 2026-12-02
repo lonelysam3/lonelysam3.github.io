@@ -432,25 +432,31 @@ body.lightbox-open {
     font-size: var(--fs-base);
 }
 
-/* 侧栏/命令面板里的字号按钮 */
+/* 字号切换器（NVIDIA 无框暗面分段控件） */
 .fs-switch {
     display: inline-flex;
     align-items: center;
     gap: 2px;
     padding: 2px;
     background: var(--c-surface);
-    border: 1px solid var(--c-border);
-    border-radius: var(--r-md);
+    border: none;
+    border-radius: var(--r-xs);
+}
+
+.fs-switch-inline {
+    margin-inline-start: auto;
 }
 
 .fs-switch button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.6rem;
-    height: 1.6rem;
+    min-width: 1.75rem;
+    height: 1.55rem;
+    padding: 0 0.35rem;
     font-family: var(--font-sans);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-2xs);
+    font-weight: var(--fw-semi);
     color: var(--c-text-muted);
     border-radius: var(--r-xs);
     transition:
@@ -460,32 +466,12 @@ body.lightbox-open {
 
 .fs-switch button:hover {
     color: var(--c-accent);
-    background: var(--c-surface);
+    background: var(--c-accent-soft);
 }
 
 .fs-switch button[aria-pressed="true"] {
     color: var(--c-on-accent);
     background: var(--c-accent);
-}
-/* 浮动版：文章页右下角，与「返回顶部」竖直排成一组 —— 两者都是阅读工具，
-   且都只在文章页出现。位置与 .top-link 同源（同一组令牌），
-   竖直方向让开它的高度再留一个间距。 */
-.fs-switch-float {
-    position: fixed;
-    right: var(--s-8);
-    bottom: calc(var(--s-8) + 2.75rem + var(--s-3));
-    z-index: 40;
-    background: var(--c-surface-raised);
-    border: 1px solid var(--c-border);
-    box-shadow: var(--sh-sm);
-}
-
-/* 窄屏不显示：移动端浏览器自带双指缩放，比点按钮更自然；
-   而且这一角要留给「返回顶部」，两个控件会互相挤压。 */
-@media (max-width: 45rem) {
-    .fs-switch-float {
-        display: none;
-    }
 }
 
 /* ==========================================================================

@@ -275,11 +275,9 @@ html.js .nav.is-scrolled {
     align-items: center;
     gap: var(--s-1);
     margin: 0;
-    /* 右侧为两个绝对定位的按钮让位：语言切换器 + 主题按钮。
-       两者都在容器右端，宽度合计约 80px；实测只留一个按钮的 2.75rem(44px)
-       会让语言切换器压住末个菜单项（1500px 视口下重叠 83px）。
-       这里给 6.25rem(100px)，留出安全余量。 */
-    padding: 0 8rem 0 0;
+    /* 右侧为明暗按钮（2.15rem）+ 间距 + 语言滑块（~4.75rem）让位，
+       合计占 7.5rem，留 8.5rem 确保与末项菜单保持 1rem 干净间距不重叠。 */
+    padding: 0 8.5rem 0 0;
     list-style: none;
     overflow-x: auto;
     scrollbar-width: none;
@@ -375,7 +373,7 @@ html.js .nav.is-scrolled {
 .nav .lang-switch {
     position: absolute;
     top: 50%;
-    inset-inline-end: calc(var(--pad-x) + 3.625rem);
+    inset-inline-end: calc(var(--pad-x) + 2.75rem);
     display: inline-flex;
     align-items: center;
     gap: 2px;
@@ -441,7 +439,7 @@ html.js .nav.is-scrolled {
    右偏移必须与上面 #menu 的 padding-inline-end 相称。 */
 @media (max-width: 45rem) {
     .nav .lang-switch {
-        inset-inline-end: calc(var(--pad-x) + 3.5rem);
+        inset-inline-end: calc(var(--pad-x) + 2.5rem);
     }
 
     .nav .lang-switch .lang-item {
@@ -556,7 +554,7 @@ html.js .nav.is-scrolled {
        而菜单此时总共只有 140~226px。 */
     .nav #menu {
         justify-content: flex-start;
-        padding-inline-end: 6rem;
+        padding-inline-end: 7.25rem;
         gap: 0;
     }
 
