@@ -126,8 +126,10 @@
         </header>
 
         {{- if (ne (.Param "hideSummary") true) }}
+        {{- $rawSummary := .Summary | replaceRE `(?s)<h[1-6][^>]*>.*?</h[1-6]>` "" | replaceRE `(?s)<pre[^>]*>.*?</pre>` "" | replaceRE `(?s)<table[^>]*>.*?</table>` "" | replaceRE `(?s)<figure[^>]*>.*?</figure>` "" | replaceRE `<img[^>]*>` "" -}}
+        {{- $inlineSummary := $rawSummary | replaceRE `</?(p|div|ul|ol|li|blockquote|br|hr)[^>]*>` " " | replaceRE `\s+` " " | strings.TrimSpace -}}
         <div class="entry-content">
-            <p>{{ .Summary | plainify | htmlUnescape }}{{ if .Truncated }}…{{ end }}</p>
+            <p>{{ $inlineSummary | safeHTML }}{{ if .Truncated }}…{{ end }}</p>
         </div>
         {{- end }}
 
